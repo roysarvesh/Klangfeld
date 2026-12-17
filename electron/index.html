@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voxa Linux</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0a0b;--ink:#f7f2f5;--mute:#a899a2;--plane:#151115;--line:#2e2230;--y:#ff2e93;--red:#ff7aa8;--card:#181318;--ok:#36d399;--warn:#fbbd23}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+h1,h2,h3{margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--y)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{background:var(--plane);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;padding:4px 10px 16px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--y);display:inline-block}
+.nav button{display:block;width:100%;text-align:left;border:0;background:none;font-weight:500}
+.nav button[aria-current=true]{background:#2b1424;color:var(--y);font-weight:600}
+.foot{margin-top:auto;padding:10px;font-size:13px;color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}
+.dot.on{background:var(--y);box-shadow:0 0 8px var(--y)}
+main{padding:28px;max-width:1020px;width:100%}
+.view{display:none}.view.on{display:block}
+.console{background:radial-gradient(120% 140% at 0% 0%,#3d1029 0%,#170b13 55%,#0b0a0b 100%);border:1px solid #4a1d38;border-radius:20px;padding:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.talk{width:140px;aspect-ratio:1;border-radius:50%;border:0;background:var(--y);color:#fff;font-weight:700;font-size:16px;box-shadow:0 0 0 10px rgba(255,46,147,.18)}
+.talk.rec{background:#fff;color:var(--y);box-shadow:0 0 0 14px rgba(255,46,147,.3)}
+.state{font-size:28px;font-weight:600}
+.wave{height:56px;width:100%}
+.live{min-height:40px;color:#e0cfd9}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{min-height:32px;border-radius:99px;border:1px solid #5a3350;background:none;font-size:13px}
+.chip[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--y);border-bottom:1px solid var(--line);margin:22px 0}
+.stats div{padding:14px 10px}.stats b{display:block;font-size:26px}.stats span{font-size:12px;color:var(--mute)}
+.entry{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.entry .meta{font-size:12px;color:var(--mute)}
+.acts{display:flex;gap:6px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--plane)}
+.badge.pass{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.fail{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.f{display:grid;gap:6px;margin:10px 0;font-weight:500}
+label.f small{font-weight:400;color:var(--mute);font-size:12px}
+.tog{display:flex;gap:10px;align-items:center;margin:10px 0}
+.primary{background:var(--y);border-color:var(--y);color:#fff}
+.row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><i></i>Voxa Linux</div>
+  <nav class="nav" id="nav">
+    <button data-v="home" aria-current="true">Home</button>
+    <button data-v="history">History</button>
+    <button data-v="style">Style</button>
+    <button data-v="dict">Dictionary</button>
+    <button data-v="snips">Snippets & Macros</button>
+    <button data-v="profiles">App Profiles</button>
+    <button data-v="doctor">Doctor</button>
+    <button data-v="settings">Settings</button>
+  </nav>
+  <div class="foot">
+    <div><span class="dot" id="daemonDot"></span><span id="daemonLbl">Connecting…</span></div>
+    <div id="sessionLbl" style="margin-top:4px"></div>
+  </div>
+</aside>
+<main>
+  <section class="view on" id="v-home">
+    <div class="console">
+      <button class="talk" id="talkBtn">Talk</button>
+      <div>
+        <div class="state" id="stateLbl">Idle</div>
+        <canvas class="wave" id="wave"></canvas>
+        <div class="live" id="liveLbl">Hold talk key or click Talk. Clean text lands at your cursor.</div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+      <button id="undoBtn">Undo Last Injection</button>
+      <span class="meta" id="profileLbl"></span>
+    </div>
+    <div class="stats">
+      <div><b id="sWords">0</b><span>words this week</span></div>
+      <div><b id="sWpm">0</b><span>avg WPM</span></div>
+      <div><b id="sSaved">0m</b><span>saved vs typing</span></div>
+      <div><b id="sCount">0</b><span>dictations</span></div>
+    </div>
+    <h3>Latest</h3>
+    <div id="recent"></div>
+  </section>
+
+  <section class="view" id="v-history">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h1>History</h1>
+      <input id="histQuery" placeholder="Search transcripts…" style="max-width:280px">
+    </div>
+    <div id="histList"></div>
+  </section>
+
+  <section class="view" id="v-style">
+    <h1>Style & Command Mode</h1>
+    <label class="f">Custom Style Instructions<textarea id="customStyle" rows="4"></textarea></label>
+    <label class="f">Wake Word<small>Say "Hey &lt;Wake&gt;, make this concise"</small><input id="wakeWord"></label>
+    <button class="primary" id="saveStyleBtn">Save Style Settings</button>
+  </section>
+
+  <section class="view" id="v-dict">
+    <h1>Dictionary</h1>
+    <div class="row">
+      <input id="dFrom" placeholder="Heard as">
+      <input id="dTo" placeholder="Write as">
+      <button class="primary" id="dAddBtn">Add</button>
+    </div>
+    <div id="dictList"></div>
+  </section>
+
+  <section class="view" id="v-snips">
+    <h1>Snippets & Macros</h1>
+    <p style="color:var(--mute)">Supports <code>{{date}}</code>, <code>{{time}}</code>, <code>{{datetime}}</code>, <code>{{clipboard}}</code>, <code>{{env:VAR}}</code>.</p>
+    <div class="row">
+      <input id="sTrig" placeholder="Trigger phrase">
+      <input id="sText" placeholder="Expansion template">
+      <button class="primary" id="sAddBtn">Add</button>
+    </div>
+    <div id="snipList"></div>
+  </section>
+
+  <section class="view" id="v-profiles">
+    <h1>Context- & App-Aware Profiles</h1>
+    <p style="color:var(--mute)">Automatically adapts style & paste shortcut (e.g. Ctrl+Shift+V for terminals) based on the active window.</p>
+    <div id="profList"></div>
+  </section>
+
+  <section class="view" id="v-doctor">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h1>Readiness Doctor</h1>
+      <button class="primary" id="runDocBtn">Re-run Checks</button>
+    </div>
+    <div id="docResults"></div>
+  </section>
+
+  <section class="view" id="v-settings">
+    <h1>Settings</h1>
+    <div class="grid2">
+      <label class="f">Engine<select id="engine">
+        <option value="auto">Auto (Cloud BYOK + Local Fallback)</option>
+        <option value="groq">Groq Cloud</option>
+        <option value="openai">OpenAI-Compatible Cloud</option>
+        <option value="local">Local Offline Only (whisper.cpp + Local LLM)</option>
+      </select></label>
+      <label class="f">Language<select id="language">
+        <option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option>
+        <option value="de">German</option><option value="auto">Auto-detect</option>
+      </select></label>
+      <label class="f">Cloud API Key (stored 0600)<input id="apiKey" type="password" placeholder="gsk_… or sk-…"></label>
+      <label class="f">Microphone<select id="micSel"><option value="">System default</option></select></label>
+      <label class="f">Cloud Base URL<input id="cloudUrl"></label>
+      <label class="f">Local whisper.cpp Command<input id="localAsrCmd"></label>
+      <label class="f">Local LLM Base URL<input id="localLlmUrl"></label>
+      <label class="f">Injector Tier<select id="injectorTier">
+        <option value="auto">Auto</option><option value="wtype">wtype</option><option value="ydotool">ydotool</option>
+        <option value="xdotool">xdotool</option><option value="clipboard">Clipboard only</option>
+      </select></label>
+    </div>
+    <label class="tog"><input type="checkbox" id="handsFree">Hands-free double-tap lock</label>
+    <label class="tog"><input type="checkbox" id="autoPaste">Auto-paste into active app</label>
+    <label class="tog"><input type="checkbox" id="appProfiles">Enable Context-/App-Aware Profiles</label>
+    <label class="tog"><input type="checkbox" id="histEncrypt">Encrypt local transcript history</label>
+    <label class="tog"><input type="checkbox" id="preferOffline">Prefer offline local ASR/LLM when available</label>
+    <button class="primary" id="saveSetBtn">Save Settings</button>
+  </section>
+</main>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const MODES = ['clean','email','chat','prompt','notes','developer','custom','raw'];
+let cfg = {}, level = 0;
+
+$$('#nav button').forEach(b => b.onclick = () => {
+  $$('#nav button').forEach(x => x.setAttribute('aria-current', x === b));
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+  if (b.dataset.v === 'history') loadHistory();
+  if (b.dataset.v === 'doctor') loadDoctor();
+});
+
+function renderChips() {
+  $('#chips').innerHTML = MODES.map(m => `<button class="chip" data-mode="${m}" aria-pressed="${cfg.mode === m}">${m}</button>`).join('');
+  $$('.chip').forEach(c => c.onclick = async () => {
+    cfg = await window.voxa.rpc('config.set', { mode: c.dataset.mode });
+    renderChips();
+  });
+}
+
+function drawWave() {
+  const cv = $('#wave');
+  const g = cv.getContext('2d');
+  cv.width = cv.clientWidth || 400;
+  cv.height = cv.clientHeight || 56;
+  g.clearRect(0, 0, cv.width, cv.height);
+  const bars = 32;
+  for (let i = 0; i < bars; i++) {
+    const h = Math.max(4, Math.min(cv.height - 6, level * 220 * (0.5 + 0.5 * Math.sin(Date.now() / 120 + i))));
+    g.fillStyle = '#ff2e93';
+    g.fillRect(i * (cv.width / bars), (cv.height - h) / 2, 5, h);
+  }
+}
+setInterval(drawWave, 60);
+
+async function refresh() {
+  try {
+    const [st, c, mics] = await Promise.all([
+      window.voxa.rpc('status'),
+      window.voxa.rpc('config.get'),
+      window.voxa.rpc('mics').catch(() => [])
+    ]);
+    cfg = c;
+    $('#daemonDot').classList.add('on');
+    $('#daemonLbl').textContent = 'voxad connected';
+    $('#sessionLbl').textContent = `${st.capabilities.session_type} · ${st.capabilities.desktop}`;
+    $('#stateLbl').textContent = st.state;
+    $('#talkBtn').classList.toggle('rec', st.state === 'Recording');
+    $('#profileLbl').textContent = `Active profile: ${st.last_profile || 'Default'}`;
+    if (st.last_output) $('#liveLbl').textContent = st.last_output;
+    $('#sWords').textContent = st.stats.week_words;
+    $('#sWpm').textContent = st.stats.avg_wpm;
+    $('#sSaved').textContent = `${st.stats.saved_mins}m`;
+    $('#sCount').textContent = st.stats.count;
+
+    $('#engine').value = cfg.engine;
+    $('#language').value = cfg.language;
+    $('#cloudUrl').value = cfg.cloud_base_url;
+    $('#localAsrCmd').value = cfg.local_asr_cmd;
+    $('#localLlmUrl').value = cfg.local_llm_base_url;
+    $('#injectorTier').value = cfg.injector_tier;
+    $('#handsFree').checked = cfg.hands_free;
+    $('#autoPaste').checked = cfg.auto_paste;
+    $('#appProfiles').checked = cfg.app_profiles_enabled;
+    $('#histEncrypt').checked = cfg.history_encrypt;
+    $('#preferOffline').checked = cfg.prefer_offline;
+    $('#customStyle').value = cfg.custom_style;
+    $('#wakeWord').value = cfg.wake_word;
+
+    $('#micSel').innerHTML = '<option value="">System default</option>' + mics.map(m => `<option value="${m.name}">${m.description}</option>`).join('');
+    $('#micSel').value = cfg.mic || '';
+
+    renderChips();
+    renderDictSnips();
+    renderProfiles();
+    await loadHistory(true);
+  } catch (e) {
+    $('#daemonDot').classList.remove('on');
+    $('#daemonLbl').textContent = 'voxad offline';
+  }
+}
+
+function renderDictSnips() {
+  $('#dictList').innerHTML = (cfg.dictionary || []).map((d, i) =>
+    `<div class="row"><input value="${d.from}" disabled><input value="${d.to}" disabled><button data-dx="${i}">Remove</button></div>`
+  ).join('');
+  $('#snipList').innerHTML = (cfg.snippets || []).map((s, i) =>
+    `<div class="row"><input value="${s.trigger}" disabled><input value="${s.text}" disabled><button data-sx="${i}">Remove</button></div>`
+  ).join('');
+  $$('[data-dx]').forEach(b => b.onclick = async () => {
+    cfg.dictionary.splice(+b.dataset.dx, 1);
+    cfg = await window.voxa.rpc('config.set', { dictionary: cfg.dictionary });
+    renderDictSnips();
+  });
+  $$('[data-sx]').forEach(b => b.onclick = async () => {
+    cfg.snippets.splice(+b.dataset.sx, 1);
+    cfg = await window.voxa.rpc('config.set', { snippets: cfg.snippets });
+    renderDictSnips();
+  });
+}
+
+function renderProfiles() {
+  $('#profList').innerHTML = (cfg.profiles || []).map(p =>
+    `<div class="card"><b>${p.name}</b> <span class="badge">${p.mode}</span> <span class="badge">${p.paste_shortcut}</span><div style="font-size:12px;color:var(--mute);margin-top:4px">${p.match_app}</div></div>`
+  ).join('');
+}
+
+async function loadHistory(recentOnly = false) {
+  const q = recentOnly ? '' : ($('#histQuery').value || '');
+  const items = await window.voxa.rpc('history.list', { query: q, limit: recentOnly ? 4 : 100 });
+  const html = items.map(h =>
+    `<div class="entry"><div><div>${h.out}</div><div class="meta">${h.mode} · ${h.backend} · ${h.app_id || 'desktop'} · ${h.words} words</div></div><div class="acts"><button data-rep="${h.id}">Replay (Email)</button><button data-del="${h.id}">✕</button></div></div>`
+  ).join('') || '<div class="meta">No history yet.</div>';
+  if (recentOnly) $('#recent').innerHTML = html;
+  else $('#histList').innerHTML = html;
+
+  $$('[data-rep]').forEach(b => b.onclick = () => window.voxa.rpc('replay', { id: +b.dataset.rep, mode: 'email' }).then(refresh));
+  $$('[data-del]').forEach(b => b.onclick = () => window.voxa.rpc('history.delete', { id: +b.dataset.del }).then(() => loadHistory(recentOnly)));
+}
+
+async function loadDoctor() {
+  const doc = await window.voxa.rpc('doctor');
+  $('#docResults').innerHTML = doc.checks.map(c =>
+    `<div class="card"><span class="badge ${c.status}">${c.status.toUpperCase()}</span> <b>${c.name}</b><div style="margin-top:6px">${c.detail}</div>${c.fix ? `<div style="margin-top:6px;font-size:13px;color:var(--mute)">Fix: <code>${c.fix}</code></div>` : ''}</div>`
+  ).join('');
+}
+
+$('#talkBtn').onclick = () => window.voxa.rpc('toggle');
+$('#undoBtn').onclick = () => window.voxa.rpc('undo');
+$('#runDocBtn').onclick = loadDoctor;
+$('#histQuery').oninput = () => loadHistory(false);
+
+$('#dAddBtn').onclick = async () => {
+  if (!$('#dFrom').value.trim()) return;
+  cfg.dictionary.unshift({ from: $('#dFrom').value.trim(), to: $('#dTo').value.trim() });
+  cfg = await window.voxa.rpc('config.set', { dictionary: cfg.dictionary });
+  $('#dFrom').value = $('#dTo').value = '';
+  renderDictSnips();
+};
+
+$('#sAddBtn').onclick = async () => {
+  if (!$('#sTrig').value.trim()) return;
+  cfg.snippets.unshift({ trigger: $('#sTrig').value.trim(), text: $('#sText').value, press_enter: false });
+  cfg = await window.voxa.rpc('config.set', { snippets: cfg.snippets });
+  $('#sTrig').value = $('#sText').value = '';
+  renderDictSnips();
+};
+
+$('#saveStyleBtn').onclick = async () => {
+  cfg = await window.voxa.rpc('config.set', { custom_style: $('#customStyle').value, wake_word: $('#wakeWord').value.trim() || 'Voxa' });
+};
+
+$('#saveSetBtn').onclick = async () => {
+  if ($('#apiKey').value.trim()) {
+    await window.voxa.rpc('secrets.set', { api_key: $('#apiKey').value.trim() });
+    $('#apiKey').value = '';
+  }
+  cfg = await window.voxa.rpc('config.set', {
+    engine: $('#engine').value,
+    language: $('#language').value,
+    mic: $('#micSel').value,
+    cloud_base_url: $('#cloudUrl').value.trim(),
+    local_asr_cmd: $('#localAsrCmd').value.trim(),
+    local_llm_base_url: $('#localLlmUrl').value.trim(),
+    injector_tier: $('#injectorTier').value,
+    hands_free: $('#handsFree').checked,
+    auto_paste: $('#autoPaste').checked,
+    app_profiles_enabled: $('#appProfiles').checked,
+    history_encrypt: $('#histEncrypt').checked,
+    prefer_offline: $('#preferOffline').checked
+  });
+  refresh();
+};
+
+window.voxa.onEvent((msg) => {
+  if (msg.event === 'state') {
+    $('#stateLbl').textContent = msg.data.state;
+    $('#talkBtn').classList.toggle('rec', msg.data.state === 'Recording');
+    if (msg.data.state === 'Idle') level = 0;
+  } else if (msg.event === 'level') {
+    level = msg.data.rms || 0;
+  } else if (msg.event === 'dictation') {
+    $('#liveLbl').textContent = msg.data.out || '';
+    refresh();
+  }
+});
+
+refresh();
+</script>
+</body>
+</html>

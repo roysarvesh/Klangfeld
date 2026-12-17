@@ -1,0 +1,3 @@
+# Core daemon & CLI use Python 3.10+ standard library only for maximum Ubuntu 22.04+ compatibility.
+# Optional for native /dev/input/event* hold-to-talk across Wayland & X11:
+evdev>=1.6.0

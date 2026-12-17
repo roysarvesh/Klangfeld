@@ -1,0 +1,21 @@
+{
+  "engine": "auto",
+  "cloud_base_url": "https://api.groq.com/openai/v1",
+  "asr_model": "whisper-large-v3-turbo",
+  "llm_model_fast": "openai/gpt-oss-20b",
+  "llm_model_smart": "openai/gpt-oss-120b",
+  "local_asr_cmd": "whisper-cli -m \"{model}\" -f \"{file}\" -nt -np",
+  "local_asr_model": "~/.local/share/voxa/models/ggml-base.en.bin",
+  "local_llm_base_url": "http://127.0.0.1:11434/v1",
+  "local_llm_model": "llama3.2:3b",
+  "prefer_offline": false,
+  "language": "en",
+  "hold_keys": ["KEY_LEFTCTRL", "KEY_LEFTALT"],
+  "hands_free": true,
+  "mode": "clean",
+  "wake_word": "Voxa",
+  "auto_paste": true,
+  "app_profiles_enabled": true,
+  "history_enabled": true,
+  "history_encrypt": false
+}
