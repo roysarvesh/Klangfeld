@@ -3,56 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Voxa Linux</title>
+<title>Klangfeld</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0a0b;--ink:#f7f2f5;--mute:#a899a2;--plane:#151115;--line:#2e2230;--y:#ff2e93;--red:#ff7aa8;--card:#181318;--ok:#36d399;--warn:#fbbd23}
+:root{
+  color-scheme:dark;
+  --bg-canvas:#090a0f;
+  --bg-surface:#12141d;
+  --bg-elevated:#1a1d29;
+  --border-subtle:#262a38;
+  --ink-primary:#f4f6fb;
+  --ink-muted:#8e95a8;
+  --accent-signal:#ff2e93;
+  --accent-glow:rgba(255,46,147,.24);
+  --status-ok:#36d399;
+  --status-warn:#fbbd23;
+  --status-err:#ff6b8b;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:20px;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg-canvas);color:var(--ink-primary);font:14px/1.5 "Inter","Space Grotesk",system-ui,-apple-system,sans-serif}
 h1,h2,h3{margin:0;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
-input,select,textarea{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;width:100%}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--y)}
+button{cursor:pointer;min-height:36px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-surface);padding:0 14px}
+input,select,textarea{border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-surface);padding:8px 12px;width:100%}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent-signal)}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
-.side{background:var(--plane);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;padding:4px 10px 16px}
-.brand i{width:24px;height:24px;border-radius:7px;background:var(--y);display:inline-block}
+.side{background:var(--bg-surface);border-right:1px solid var(--border-subtle);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:4px 10px 16px}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--accent-signal);display:inline-block}
 .nav button{display:block;width:100%;text-align:left;border:0;background:none;font-weight:500}
-.nav button[aria-current=true]{background:#2b1424;color:var(--y);font-weight:600}
-.foot{margin-top:auto;padding:10px;font-size:13px;color:var(--mute)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}
-.dot.on{background:var(--y);box-shadow:0 0 8px var(--y)}
-main{padding:28px;max-width:1020px;width:100%}
+.nav button[aria-current=true]{background:var(--bg-elevated);color:var(--accent-signal);font-weight:600}
+.foot{margin-top:auto;padding:10px;font-size:12px;color:var(--ink-muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink-muted);margin-right:6px}
+.dot.on{background:var(--status-ok);box-shadow:0 0 8px var(--status-ok)}
+main{padding:28px;max-width:1040px;width:100%}
 .view{display:none}.view.on{display:block}
-.console{background:radial-gradient(120% 140% at 0% 0%,#3d1029 0%,#170b13 55%,#0b0a0b 100%);border:1px solid #4a1d38;border-radius:20px;padding:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
-.talk{width:140px;aspect-ratio:1;border-radius:50%;border:0;background:var(--y);color:#fff;font-weight:700;font-size:16px;box-shadow:0 0 0 10px rgba(255,46,147,.18)}
-.talk.rec{background:#fff;color:var(--y);box-shadow:0 0 0 14px rgba(255,46,147,.3)}
-.state{font-size:28px;font-weight:600}
+.console{background:radial-gradient(120% 140% at 0% 0%,#351029 0%,var(--bg-surface) 60%,var(--bg-canvas) 100%);border:1px solid #45213a;border-radius:var(--radius-lg);padding:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.talk{width:136px;aspect-ratio:1;border-radius:9999px;border:0;background:var(--accent-signal);color:#fff;font-weight:700;font-size:16px;box-shadow:0 0 0 10px var(--accent-glow)}
+.talk.rec{background:#fff;color:var(--accent-signal);box-shadow:0 0 0 14px rgba(255,46,147,.32)}
+.state{font-size:28px;font-weight:600;line-height:1.15}
 .wave{height:56px;width:100%}
 .live{min-height:40px;color:#e0cfd9}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{min-height:32px;border-radius:99px;border:1px solid #5a3350;background:none;font-size:13px}
-.chip[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--y);border-bottom:1px solid var(--line);margin:22px 0}
-.stats div{padding:14px 10px}.stats b{display:block;font-size:26px}.stats span{font-size:12px;color:var(--mute)}
-.entry{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.entry .meta{font-size:12px;color:var(--mute)}
+.chip{min-height:30px;border-radius:9999px;border:1px solid var(--border-subtle);background:none;font-size:12px}
+.chip[aria-pressed=true]{background:var(--accent-signal);border-color:var(--accent-signal);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--accent-signal);border-bottom:1px solid var(--border-subtle);margin:20px 0}
+.stats div{padding:12px 8px}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--ink-muted)}
+.entry{border-bottom:1px solid var(--border-subtle);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.entry .meta{font-size:12px;color:var(--ink-muted)}
 .acts{display:flex;gap:6px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--plane)}
-.badge.pass{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.fail{color:var(--red)}
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px;margin-bottom:10px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:var(--bg-elevated)}
+.badge.pass{color:var(--status-ok)}.badge.warn{color:var(--status-warn)}.badge.fail{color:var(--status-err)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label.f{display:grid;gap:6px;margin:10px 0;font-weight:500}
-label.f small{font-weight:400;color:var(--mute);font-size:12px}
+label.f small{font-weight:400;color:var(--ink-muted);font-size:12px}
 .tog{display:flex;gap:10px;align-items:center;margin:10px 0}
-.primary{background:var(--y);border-color:var(--y);color:#fff}
+.primary{background:var(--accent-signal);border-color:var(--accent-signal);color:#fff}
 .row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brand"><i></i>Voxa Linux</div>
+  <div class="brand"><i></i>Klangfeld</div>
   <nav class="nav" id="nav">
     <button data-v="home" aria-current="true">Home</button>
     <button data-v="history">History</button>
@@ -75,7 +90,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:12px}
       <div>
         <div class="state" id="stateLbl">Idle</div>
         <canvas class="wave" id="wave"></canvas>
-        <div class="live" id="liveLbl">Hold talk key or click Talk. Clean text lands at your cursor.</div>
+        <div class="live" id="liveLbl">Hold your talk key or click Talk. Clean text lands at your cursor.</div>
         <div class="chips" id="chips"></div>
       </div>
     </div>
@@ -88,6 +103,8 @@ label.f small{font-weight:400;color:var(--mute);font-size:12px}
       <div><b id="sWpm">0</b><span>avg WPM</span></div>
       <div><b id="sSaved">0m</b><span>saved vs typing</span></div>
       <div><b id="sCount">0</b><span>dictations</span></div>
+      <div><b id="sBypass">0</b><span>LLM bypassed</span></div>
+      <div><b id="sTokSaved">0</b><span>tokens saved</span></div>
     </div>
     <h3>Latest</h3>
     <div id="recent"></div>
@@ -120,7 +137,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:12px}
 
   <section class="view" id="v-snips">
     <h1>Snippets & Macros</h1>
-    <p style="color:var(--mute)">Supports <code>{{date}}</code>, <code>{{time}}</code>, <code>{{datetime}}</code>, <code>{{clipboard}}</code>, <code>{{env:VAR}}</code>.</p>
+    <p style="color:var(--ink-muted)">Supports <code>{{date}}</code>, <code>{{time}}</code>, <code>{{datetime}}</code>, <code>{{clipboard}}</code>, <code>{{env:VAR}}</code>.</p>
     <div class="row">
       <input id="sTrig" placeholder="Trigger phrase">
       <input id="sText" placeholder="Expansion template">
@@ -131,7 +148,7 @@ label.f small{font-weight:400;color:var(--mute);font-size:12px}
 
   <section class="view" id="v-profiles">
     <h1>Context- & App-Aware Profiles</h1>
-    <p style="color:var(--mute)">Automatically adapts style & paste shortcut (e.g. Ctrl+Shift+V for terminals) based on the active window.</p>
+    <p style="color:var(--ink-muted)">Automatically adapts style & paste shortcut across Linux, macOS, and Windows apps.</p>
     <div id="profList"></div>
   </section>
 
@@ -191,7 +208,7 @@ $$('#nav button').forEach(b => b.onclick = () => {
 function renderChips() {
   $('#chips').innerHTML = MODES.map(m => `<button class="chip" data-mode="${m}" aria-pressed="${cfg.mode === m}">${m}</button>`).join('');
   $$('.chip').forEach(c => c.onclick = async () => {
-    cfg = await window.voxa.rpc('config.set', { mode: c.dataset.mode });
+    cfg = await window.klangfeld.rpc('config.set', { mode: c.dataset.mode });
     renderChips();
   });
 }
@@ -214,14 +231,14 @@ setInterval(drawWave, 60);
 async function refresh() {
   try {
     const [st, c, mics] = await Promise.all([
-      window.voxa.rpc('status'),
-      window.voxa.rpc('config.get'),
-      window.voxa.rpc('mics').catch(() => [])
+      window.klangfeld.rpc('status'),
+      window.klangfeld.rpc('config.get'),
+      window.klangfeld.rpc('mics').catch(() => [])
     ]);
     cfg = c;
     $('#daemonDot').classList.add('on');
-    $('#daemonLbl').textContent = 'voxad connected';
-    $('#sessionLbl').textContent = `${st.capabilities.session_type} · ${st.capabilities.desktop}`;
+    $('#daemonLbl').textContent = 'klangfeld-d connected';
+    $('#sessionLbl').textContent = `${st.capabilities.os_name} · ${st.capabilities.session_type} · ${st.capabilities.desktop}`;
     $('#stateLbl').textContent = st.state;
     $('#talkBtn').classList.toggle('rec', st.state === 'Recording');
     $('#profileLbl').textContent = `Active profile: ${st.last_profile || 'Default'}`;
@@ -230,6 +247,10 @@ async function refresh() {
     $('#sWpm').textContent = st.stats.avg_wpm;
     $('#sSaved').textContent = `${st.stats.saved_mins}m`;
     $('#sCount').textContent = st.stats.count;
+    if (st.harness) {
+      $('#sBypass').textContent = st.harness.llm_bypassed;
+      $('#sTokSaved').textContent = st.harness.tokens_saved_est;
+    }
 
     $('#engine').value = cfg.engine;
     $('#language').value = cfg.language;
@@ -254,7 +275,7 @@ async function refresh() {
     await loadHistory(true);
   } catch (e) {
     $('#daemonDot').classList.remove('on');
-    $('#daemonLbl').textContent = 'voxad offline';
+    $('#daemonLbl').textContent = 'klangfeld-d offline';
   }
 }
 
@@ -267,51 +288,51 @@ function renderDictSnips() {
   ).join('');
   $$('[data-dx]').forEach(b => b.onclick = async () => {
     cfg.dictionary.splice(+b.dataset.dx, 1);
-    cfg = await window.voxa.rpc('config.set', { dictionary: cfg.dictionary });
+    cfg = await window.klangfeld.rpc('config.set', { dictionary: cfg.dictionary });
     renderDictSnips();
   });
   $$('[data-sx]').forEach(b => b.onclick = async () => {
     cfg.snippets.splice(+b.dataset.sx, 1);
-    cfg = await window.voxa.rpc('config.set', { snippets: cfg.snippets });
+    cfg = await window.klangfeld.rpc('config.set', { snippets: cfg.snippets });
     renderDictSnips();
   });
 }
 
 function renderProfiles() {
   $('#profList').innerHTML = (cfg.profiles || []).map(p =>
-    `<div class="card"><b>${p.name}</b> <span class="badge">${p.mode}</span> <span class="badge">${p.paste_shortcut}</span><div style="font-size:12px;color:var(--mute);margin-top:4px">${p.match_app}</div></div>`
+    `<div class="card"><b>${p.name}</b> <span class="badge">${p.mode}</span> <span class="badge">${p.paste_shortcut}</span><div style="font-size:12px;color:var(--ink-muted);margin-top:4px">${p.match_app}</div></div>`
   ).join('');
 }
 
 async function loadHistory(recentOnly = false) {
   const q = recentOnly ? '' : ($('#histQuery').value || '');
-  const items = await window.voxa.rpc('history.list', { query: q, limit: recentOnly ? 4 : 100 });
+  const items = await window.klangfeld.rpc('history.list', { query: q, limit: recentOnly ? 4 : 100 });
   const html = items.map(h =>
     `<div class="entry"><div><div>${h.out}</div><div class="meta">${h.mode} · ${h.backend} · ${h.app_id || 'desktop'} · ${h.words} words</div></div><div class="acts"><button data-rep="${h.id}">Replay (Email)</button><button data-del="${h.id}">✕</button></div></div>`
   ).join('') || '<div class="meta">No history yet.</div>';
   if (recentOnly) $('#recent').innerHTML = html;
   else $('#histList').innerHTML = html;
 
-  $$('[data-rep]').forEach(b => b.onclick = () => window.voxa.rpc('replay', { id: +b.dataset.rep, mode: 'email' }).then(refresh));
-  $$('[data-del]').forEach(b => b.onclick = () => window.voxa.rpc('history.delete', { id: +b.dataset.del }).then(() => loadHistory(recentOnly)));
+  $$('[data-rep]').forEach(b => b.onclick = () => window.klangfeld.rpc('replay', { id: +b.dataset.rep, mode: 'email' }).then(refresh));
+  $$('[data-del]').forEach(b => b.onclick = () => window.klangfeld.rpc('history.delete', { id: +b.dataset.del }).then(() => loadHistory(recentOnly)));
 }
 
 async function loadDoctor() {
-  const doc = await window.voxa.rpc('doctor');
+  const doc = await window.klangfeld.rpc('doctor');
   $('#docResults').innerHTML = doc.checks.map(c =>
-    `<div class="card"><span class="badge ${c.status}">${c.status.toUpperCase()}</span> <b>${c.name}</b><div style="margin-top:6px">${c.detail}</div>${c.fix ? `<div style="margin-top:6px;font-size:13px;color:var(--mute)">Fix: <code>${c.fix}</code></div>` : ''}</div>`
+    `<div class="card"><span class="badge ${c.status}">${c.status.toUpperCase()}</span> <b>${c.name}</b><div style="margin-top:6px">${c.detail}</div>${c.fix ? `<div style="margin-top:6px;font-size:13px;color:var(--ink-muted)">Fix: <code>${c.fix}</code></div>` : ''}</div>`
   ).join('');
 }
 
-$('#talkBtn').onclick = () => window.voxa.rpc('toggle');
-$('#undoBtn').onclick = () => window.voxa.rpc('undo');
+$('#talkBtn').onclick = () => window.klangfeld.rpc('toggle');
+$('#undoBtn').onclick = () => window.klangfeld.rpc('undo');
 $('#runDocBtn').onclick = loadDoctor;
 $('#histQuery').oninput = () => loadHistory(false);
 
 $('#dAddBtn').onclick = async () => {
   if (!$('#dFrom').value.trim()) return;
   cfg.dictionary.unshift({ from: $('#dFrom').value.trim(), to: $('#dTo').value.trim() });
-  cfg = await window.voxa.rpc('config.set', { dictionary: cfg.dictionary });
+  cfg = await window.klangfeld.rpc('config.set', { dictionary: cfg.dictionary });
   $('#dFrom').value = $('#dTo').value = '';
   renderDictSnips();
 };
@@ -319,21 +340,21 @@ $('#dAddBtn').onclick = async () => {
 $('#sAddBtn').onclick = async () => {
   if (!$('#sTrig').value.trim()) return;
   cfg.snippets.unshift({ trigger: $('#sTrig').value.trim(), text: $('#sText').value, press_enter: false });
-  cfg = await window.voxa.rpc('config.set', { snippets: cfg.snippets });
+  cfg = await window.klangfeld.rpc('config.set', { snippets: cfg.snippets });
   $('#sTrig').value = $('#sText').value = '';
   renderDictSnips();
 };
 
 $('#saveStyleBtn').onclick = async () => {
-  cfg = await window.voxa.rpc('config.set', { custom_style: $('#customStyle').value, wake_word: $('#wakeWord').value.trim() || 'Voxa' });
+  cfg = await window.klangfeld.rpc('config.set', { custom_style: $('#customStyle').value, wake_word: $('#wakeWord').value.trim() || 'Klangfeld' });
 };
 
 $('#saveSetBtn').onclick = async () => {
   if ($('#apiKey').value.trim()) {
-    await window.voxa.rpc('secrets.set', { api_key: $('#apiKey').value.trim() });
+    await window.klangfeld.rpc('secrets.set', { api_key: $('#apiKey').value.trim() });
     $('#apiKey').value = '';
   }
-  cfg = await window.voxa.rpc('config.set', {
+  cfg = await window.klangfeld.rpc('config.set', {
     engine: $('#engine').value,
     language: $('#language').value,
     mic: $('#micSel').value,
@@ -350,7 +371,7 @@ $('#saveSetBtn').onclick = async () => {
   refresh();
 };
 
-window.voxa.onEvent((msg) => {
+window.klangfeld.onEvent((msg) => {
   if (msg.event === 'state') {
     $('#stateLbl').textContent = msg.data.state;
     $('#talkBtn').classList.toggle('rec', msg.data.state === 'Recording');

@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "voxa-linux"
-version = "1.0.0"
-description = "Linux voice dictation daemon & UI (Ubuntu 22.04+, Wayland & X11)"
+name = "klangfeld"
+version = "2.0.0"
+description = "Cross-platform voice dictation daemon & desktop console (Linux, macOS, Windows)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
@@ -15,11 +15,13 @@ evdev = ["evdev>=1.6.0"]
 dev = ["pytest>=7.0"]
 
 [project.scripts]
-voxad = "voxalinux.daemon:main"
-voxa-ctl = "voxalinux.cli:main"
+klangfeld-d = "klangfeld.daemon:main"
+klangfeld-ctl = "klangfeld.cli:main"
+voxad = "klangfeld.daemon:main"
+voxa-ctl = "klangfeld.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["voxalinux*"]
+include = ["klangfeld*", "voxalinux*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

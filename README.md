@@ -1,55 +1,36 @@
-# Voxa Linux
+# Klangfeld
 
-**Voice dictation daemon & desktop utility for Ubuntu 22.04+ (Wayland & X11).**
+**Cross-platform voice dictation daemon & desktop console for Linux (Ubuntu 22.04+, Wayland & X11), macOS (Apple Silicon & Intel), and Windows (10/11).**
+*(Originally started as `roysarvesh/voxa-linux`)*
+
 Hold a key, speak, let go. Clean text lands at your cursor in any application.
 
-> Expanded Linux port of [`bennettc1213/voxa`](https://github.com/bennettc1213/voxa) with decoupled `systemd --user` daemon (`voxad`), Wayland + X11 support, offline `whisper.cpp` + local LLM fallback, context-/app-aware profiles, encrypted/opt-in history with replay & undo, dynamic voice macros, and a built-in readiness doctor.
+## Architecture & Capabilities
 
-## Architecture
+- **`klangfeld-d` & `klangfeld-ctl`**: Background daemon (`Idle -> Recording -> Transcribing -> Cleaning -> Injecting / Error`) over local IPC (`$XDG_RUNTIME_DIR/klangfeld/klangfeld.sock` on Linux, Unix domain socket on macOS, Named Pipe `\\.\pipe\klangfeld-<user>` on Windows) streaming NDJSON RPC events.
+- **Hybrid Speech & Text Pipeline**: Groq / OpenAI-compatible cloud endpoints with **offline `whisper.cpp` & local LLM fallback**, context- & app-aware profiles, style presets, custom dictionary, dynamic voice snippets/macros (`{{date}}`, `{{time}}`, `{{clipboard}}`, `{{env:VAR}}`), and opt-in encrypted SQLite history with replay & undo.
+- **Token-Efficient AI Harnessing**: Routes short/clean dictations around LLM cleanup, compresses style/dictionary instructions into cached prefixes (`PromptPrefixCache`), bounds transcript/selection token budgets, and tracks tokens saved.
+- **Desktop UI**: Electron Studio Talkback Console (`electron/`) following [DESIGN.md](DESIGN.md), with live waveform, close-to-tray, and tabs for Home, History, Style, Dictionary, Snippets & Macros, App Profiles, Doctor, and Settings.
 
-- **`voxad` (`systemd --user` daemon)**: State machine (`Idle` → `Recording` → `Transcribing` → `Cleaning` → `Injecting` / `Error`) serving NDJSON RPC & live events over `$XDG_RUNTIME_DIR/voxa/voxad.sock`.
-- **`voxa-ctl` (CLI)**: Control recording (`press`, `release`, `toggle`), run diagnostics (`doctor`), search/replay history (`history`, `replay <id> --mode email`), undo last injection (`undo`), and store keys (`set-key`).
-- **`electron/` (`Voxa Linux` UI)**: Studio talkback console, live waveform, system tray with close-to-tray, and tabs for History, Style, Dictionary, Snippets & Macros, App Profiles, Doctor, and Settings.
-
-See [docs/ARCHITECTURE_AUDIT.md](docs/ARCHITECTURE_AUDIT.md) for the full reverse-engineering audit of upstream Voxa and Linux mapping.
-
-## Quick Start (Ubuntu 22.04+)
+## Quick Start
 
 ```bash
-# 1. Install system tools (pick Wayland/X11 tools for your session)
-sudo apt update
-sudo apt install -y python3 python3-pip pipewire-bin pulseaudio-utils wl-clipboard xclip xdotool ydotool
-
-# 2. Install voxa-linux
 pip install --user -e .
-
-# 3. Run the Readiness Doctor
-voxa-ctl doctor
-
-# 4. Store your Groq / OpenAI-compatible API key securely (chmod 0600, or export GROQ_API_KEY)
-voxa-ctl set-key "gsk_your_key_here"
-
-# 5. Start the daemon
-voxad
+klangfeld-ctl doctor
+klangfeld-ctl set-key "gsk_your_key_here"
+klangfeld-d
 ```
 
-## Optional: `systemd --user` & `evdev` / `uinput`
-
+In another terminal (or bound to a global shortcut):
 ```bash
-mkdir -p ~/.config/systemd/user
-cp packaging/systemd/voxad.service ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now voxad
+klangfeld-ctl toggle
 ```
 
-To use `/dev/input/event*` hold-to-talk or `ydotool` without running as root, review `packaging/udev/99-voxa-uinput.rules` before installing:
-```bash
-sudo cp packaging/udev/99-voxa-uinput.rules /etc/udev/rules.d/
-sudo udevadm control --reload-rules && sudo udevadm trigger
-sudo usermod -aG input "$USER"
-```
+## Platform Setup
 
-Alternatively, bind `voxa-ctl toggle` (or `voxa-ctl press` / `voxa-ctl release`) directly in GNOME, KDE, Sway, or Hyprland keyboard shortcuts.
+- **Linux (Ubuntu 22.04+, Wayland & X11):** `packaging/systemd/klangfeld-d.service` (`systemctl --user enable --now klangfeld-d`) and optional `packaging/udev/99-voxa-uinput.rules`.
+- **macOS (Apple Silicon & Intel):** `packaging/launchd/com.klangfeld.daemon.plist` (`launchctl load ~/Library/LaunchAgents/com.klangfeld.daemon.plist`) and grant Accessibility (`AXIsProcessTrusted`) in System Settings.
+- **Windows (10/11):** `packaging/windows/install-task.ps1` for logon startup, WASAPI/DirectShow capture, Win32 `SendKeys`/`SendInput` paste, and Named Pipe IPC.
 
 ## Running Tests
 

@@ -13,10 +13,19 @@ let tray = null;
 let quitting = false;
 let subSocket = null;
 
-function getSocketPath() {
-  if (process.env.VOXA_SOCKET) return process.env.VOXA_SOCKET;
-  const xdg = process.env.XDG_RUNTIME_DIR || `/tmp/voxa-runtime-${process.getuid()}`;
-  return path.join(xdg, 'voxa', 'voxad.sock');
+function getIpcEndpoint() {
+  if (process.env.KLANGFELD_IPC) return process.env.KLANGFELD_IPC;
+  if (process.platform === 'win32') {
+    const user = process.env.USERNAME || 'default';
+    return `\\\\.\\pipe\\klangfeld-${user}`;
+  }
+  if (process.platform === 'darwin') {
+    const tmp = process.env.TMPDIR || '/tmp';
+    const uid = typeof process.getuid === 'function' ? process.getuid() : 'user';
+    return path.join(tmp, `klangfeld-${uid}`, 'klangfeld.sock');
+  }
+  const xdg = process.env.XDG_RUNTIME_DIR || `/tmp/klangfeld-runtime-${process.getuid()}`;
+  return path.join(xdg, 'klangfeld', 'klangfeld.sock');
 }
 
 function showWindow() {
@@ -29,7 +38,7 @@ app.on('second-instance', showWindow);
 
 function rpcCall(method, params = {}) {
   return new Promise((resolve, reject) => {
-    const sock = net.createConnection(getSocketPath());
+    const sock = net.createConnection(getIpcEndpoint());
     let buf = '';
     const timer = setTimeout(() => {
       sock.destroy();
@@ -67,7 +76,7 @@ function startEventStream() {
     try { subSocket.destroy(); } catch {}
     subSocket = null;
   }
-  const sock = net.createConnection(getSocketPath());
+  const sock = net.createConnection(getIpcEndpoint());
   subSocket = sock;
   let buf = '';
 
@@ -84,24 +93,22 @@ function startEventStream() {
       try {
         const msg = JSON.parse(line);
         if (msg.event && win && !win.isDestroyed()) {
-          win.webContents.send('voxa:event', msg);
+          win.webContents.send('klangfeld:event', msg);
         }
       } catch {}
     }
   });
-  sock.on('close', () => {
-    setTimeout(startEventStream, 2000);
-  });
+  sock.on('close', () => setTimeout(startEventStream, 2000));
   sock.on('error', () => {});
 }
 
 app.whenReady().then(() => {
   win = new BrowserWindow({
-    width: 1080,
-    height: 760,
-    minWidth: 420,
-    minHeight: 580,
-    title: 'Voxa Linux',
+    width: 1100,
+    height: 780,
+    minWidth: 440,
+    minHeight: 600,
+    title: 'Klangfeld',
     autoHideMenuBar: true,
     icon: path.join(__dirname, 'tray.png'),
     webPreferences: {
@@ -114,7 +121,6 @@ app.whenReady().then(() => {
   win.setMenu(null);
   win.loadFile(path.join(__dirname, 'index.html'));
 
-  // Close-to-tray behavior (matching upstream Voxa)
   win.on('close', (e) => {
     if (!quitting) {
       e.preventDefault();
@@ -123,13 +129,13 @@ app.whenReady().then(() => {
   });
 
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
-  tray.setToolTip('Voxa Linux — Voice Dictation');
+  tray.setToolTip('Klangfeld — Voice Dictation');
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Toggle Dictation', click: () => rpcCall('toggle').catch(() => {}) },
       { label: 'Undo Last Injection', click: () => rpcCall('undo').catch(() => {}) },
       { type: 'separator' },
-      { label: 'Open Voxa', click: showWindow },
+      { label: 'Open Klangfeld', click: showWindow },
       { label: 'Quit', click: () => { quitting = true; app.quit(); } }
     ])
   );
@@ -146,4 +152,4 @@ app.on('before-quit', () => {
 
 app.on('window-all-closed', () => {});
 
-ipcMain.handle('voxa:rpc', async (_, method, params) => rpcCall(method, params));
+ipcMain.handle('klangfeld:rpc', async (_, method, params) => rpcCall(method, params));

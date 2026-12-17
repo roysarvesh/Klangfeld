@@ -1,10 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('voxa', {
-  rpc: (method, params = {}) => ipcRenderer.invoke('voxa:rpc', method, params),
+contextBridge.exposeInMainWorld('klangfeld', {
+  rpc: (method, params = {}) => ipcRenderer.invoke('klangfeld:rpc', method, params),
   onEvent: (cb) => {
     const listener = (_, msg) => cb(msg);
-    ipcRenderer.on('voxa:event', listener);
-    return () => ipcRenderer.removeListener('voxa:event', listener);
+    ipcRenderer.on('klangfeld:event', listener);
+    return () => ipcRenderer.removeListener('klangfeld:event', listener);
   }
 });

@@ -1,8 +1,8 @@
 {
-  "name": "voxa-linux-ui",
-  "productName": "Voxa Linux",
-  "version": "1.0.0",
-  "description": "Tray & Settings UI for Voxa Linux (connects to voxad over Unix socket)",
+  "name": "klangfeld-ui",
+  "productName": "Klangfeld",
+  "version": "2.0.0",
+  "description": "Cross-platform Studio Talkback Console & Tray UI for Klangfeld (Linux, macOS, Windows)",
   "main": "main.js",
   "scripts": {
     "start": "electron ."
