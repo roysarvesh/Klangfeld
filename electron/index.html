@@ -236,6 +236,7 @@ pre.skills-view{max-height:260px;overflow:auto;background:var(--bg-canvas);borde
         <label class="f">Assistant Wake Word<small>Say "Hey &lt;Name&gt;, make this shorter"</small><input id="wakeWord"></label>
         <label class="f">Custom Writing Style<input id="customStyle" placeholder="e.g. Short, direct sentences"></label>
       </div>
+      <label class="tog"><input type="checkbox" id="keepInBg" checked>Keep running in background (system tray) when window is closed</label>
       <label class="tog"><input type="checkbox" id="handsFree">Double-tap talk key for hands-free mode</label>
       <label class="tog"><input type="checkbox" id="autoPaste">Automatically insert text at cursor</label>
       <label class="tog"><input type="checkbox" id="appProfiles">Adapt formatting to the active app (code vs. email/chat)</label>
@@ -272,15 +273,6 @@ pre.skills-view{max-height:260px;overflow:auto;background:var(--bg-canvas);borde
         <button id="runDocBtn">Re-run Checks</button>
       </div>
       <div id="docResults"></div>
-
-      <div class="head" style="margin-top:20px">
-        <h3>Automatic skills.md Manifest</h3>
-        <div class="acts">
-          <button id="refreshSkillsBtn">Regenerate</button>
-          <button id="exportSkillsBtn">Export skills.md</button>
-        </div>
-      </div>
-      <pre class="skills-view" id="skillsContent">Loading skills.md…</pre>
     </details>
   </section>
 </main>
@@ -334,7 +326,7 @@ $$('#nav button').forEach(b => b.onclick = () => {
   if (b.dataset.v === 'apps') loadApps();
   if (b.dataset.v === 'themes') loadThemes();
   if (b.dataset.v === 'history') loadHistory(false);
-  if (b.dataset.v === 'settings') { loadDoctor(); loadSkills(); }
+  if (b.dataset.v === 'settings') { loadDoctor(); }
 });
 
 function setStageUI(state, payload) {
@@ -664,6 +656,10 @@ $('#sAddBtn').onclick = async () => {
   cfg = await window.klangfeld.rpc('config.set', { snippets: cfg.snippets });
   $('#sTrig').value = $('#sText').value = '';
   renderDictSnips();
+};
+
+$('#keepInBg').onchange = () => {
+  if (window.klangfeld.setBackgroundMode) window.klangfeld.setBackgroundMode($('#keepInBg').checked);
 };
 
 $('#saveDailyBtn').onclick = async () => {

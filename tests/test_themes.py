@@ -5,7 +5,7 @@ from klangfeld.themes import BUILTIN_THEMES, ThemeManager, validate_theme
 
 
 def test_builtin_themes_valid():
-    assert set(BUILTIN_THEMES.keys()) == {"midnight", "daylight", "slate", "high-contrast"}
+    assert set(BUILTIN_THEMES.keys()) == {"midnight", "daylight", "slate", "high-contrast", "axon"}
     for tid, theme in BUILTIN_THEMES.items():
         # Validate copy passes schema checks
         copy_t = dict(theme)

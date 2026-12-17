@@ -157,6 +157,35 @@ BUILTIN_THEMES: dict[str, dict[str, Any]] = {
             "glow": "rgba(255, 214, 10, 0.32)",
         },
     },
+    "axon": {
+        "id": "axon",
+        "name": "AXON Motion",
+        "version": "1.0.0",
+        "mode": "dark",
+        "author": "AXON / Klangfeld",
+        "description": "Pure black GPU studio theme with #aa88ff lavender highlights and monospace precision.",
+        "builtin": True,
+        "tokens": {
+            "bg_canvas": "#000000",
+            "bg_surface": "#0a0a0a",
+            "bg_elevated": "#1c1c1c",
+            "border_subtle": "#2a2a2a",
+            "ink_primary": "#dddddd",
+            "ink_muted": "#8a8a8a",
+            "accent": "#aa88ff",
+            "accent_glow": "rgba(170, 136, 255, 0.24)",
+            "status_ok": "#36d399",
+            "status_warn": "#fbbd23",
+            "status_err": "#ff6b8b",
+        },
+        "motion": {
+            "recording": "#aa88ff",
+            "preprocessing": "#dddddd",
+            "audio_creation": "#36d399",
+            "grid": "rgba(221, 221, 221, 0.08)",
+            "glow": "rgba(170, 136, 255, 0.28)",
+        },
+    },
 }
 
 

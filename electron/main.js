@@ -11,6 +11,7 @@ if (!app.requestSingleInstanceLock()) {
 let win = null;
 let tray = null;
 let quitting = false;
+let keepInBackground = true;
 let subSocket = null;
 
 function getIpcEndpoint() {
@@ -122,7 +123,7 @@ app.whenReady().then(() => {
   win.loadFile(path.join(__dirname, 'index.html'));
 
   win.on('close', (e) => {
-    if (!quitting) {
+    if (!quitting && keepInBackground) {
       e.preventDefault();
       win.hide();
     }
@@ -153,6 +154,11 @@ app.on('before-quit', () => {
 app.on('window-all-closed', () => {});
 
 ipcMain.handle('klangfeld:rpc', async (_, method, params) => rpcCall(method, params));
+
+ipcMain.handle('klangfeld:setBackgroundMode', async (_, enabled) => {
+  keepInBackground = Boolean(enabled);
+  return keepInBackground;
+});
 
 ipcMain.handle('klangfeld:openFile', async (_, filters = [{ name: 'JSON', extensions: ['json'] }]) => {
   const res = await dialog.showOpenDialog(win, { properties: ['openFile'], filters });
