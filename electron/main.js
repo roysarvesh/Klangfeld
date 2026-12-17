@@ -1,6 +1,6 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, dialog } = require('electron');
+const fs = require('fs');
 const path = require('path');
-const os = require('os');
 const net = require('net');
 
 if (!app.requestSingleInstanceLock()) {
@@ -104,7 +104,7 @@ function startEventStream() {
 
 app.whenReady().then(() => {
   win = new BrowserWindow({
-    width: 1100,
+    width: 1080,
     height: 780,
     minWidth: 440,
     minHeight: 600,
@@ -132,8 +132,8 @@ app.whenReady().then(() => {
   tray.setToolTip('Klangfeld — Voice Dictation');
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Toggle Dictation', click: () => rpcCall('toggle').catch(() => {}) },
-      { label: 'Undo Last Injection', click: () => rpcCall('undo').catch(() => {}) },
+      { label: 'Start / Stop Dictation', click: () => rpcCall('toggle').catch(() => {}) },
+      { label: 'Undo Last Text', click: () => rpcCall('undo').catch(() => {}) },
       { type: 'separator' },
       { label: 'Open Klangfeld', click: showWindow },
       { label: 'Quit', click: () => { quitting = true; app.quit(); } }
@@ -153,3 +153,17 @@ app.on('before-quit', () => {
 app.on('window-all-closed', () => {});
 
 ipcMain.handle('klangfeld:rpc', async (_, method, params) => rpcCall(method, params));
+
+ipcMain.handle('klangfeld:openFile', async (_, filters = [{ name: 'JSON', extensions: ['json'] }]) => {
+  const res = await dialog.showOpenDialog(win, { properties: ['openFile'], filters });
+  if (res.canceled || !res.filePaths.length) return null;
+  const filePath = res.filePaths[0];
+  return { name: path.basename(filePath), content: fs.readFileSync(filePath, 'utf8') };
+});
+
+ipcMain.handle('klangfeld:saveFile', async (_, defaultName, content) => {
+  const res = await dialog.showSaveDialog(win, { defaultPath: defaultName });
+  if (res.canceled || !res.filePath) return false;
+  fs.writeFileSync(res.filePath, String(content || ''), 'utf8');
+  return true;
+});

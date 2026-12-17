@@ -1,0 +1,113 @@
+{
+  "catalog_version": 1,
+  "themes": [
+    {
+      "id": "nord-aurora",
+      "name": "Nord Aurora",
+      "version": "1.0.0",
+      "mode": "dark",
+      "author": "Klangfeld Community",
+      "description": "Cool Arctic slate paired with crisp frost cyan and aurora green motion waves.",
+      "theme": {
+        "id": "nord-aurora",
+        "name": "Nord Aurora",
+        "version": "1.0.0",
+        "mode": "dark",
+        "author": "Klangfeld Community",
+        "description": "Cool Arctic slate paired with crisp frost cyan and aurora green motion waves.",
+        "tokens": {
+          "bg_canvas": "#1d222c",
+          "bg_surface": "#262c38",
+          "bg_elevated": "#2f3746",
+          "border_subtle": "#3c4658",
+          "ink_primary": "#eceff4",
+          "ink_muted": "#9aa6ba",
+          "accent": "#88c0d0",
+          "accent_glow": "rgba(136, 192, 208, 0.25)",
+          "status_ok": "#a3be8c",
+          "status_warn": "#ebcb8b",
+          "status_err": "#bf616a"
+        },
+        "motion": {
+          "recording": "#88c0d0",
+          "preprocessing": "#ebcb8b",
+          "audio_creation": "#a3be8c",
+          "grid": "rgba(236, 239, 244, 0.08)",
+          "glow": "rgba(136, 192, 208, 0.28)"
+        }
+      }
+    },
+    {
+      "id": "warm-paper",
+      "name": "Warm Paper",
+      "version": "1.0.0",
+      "mode": "light",
+      "author": "Klangfeld Community",
+      "description": "Low-glare editorial paper surface with burnt terracotta signal accents.",
+      "theme": {
+        "id": "warm-paper",
+        "name": "Warm Paper",
+        "version": "1.0.0",
+        "mode": "light",
+        "author": "Klangfeld Community",
+        "description": "Low-glare editorial paper surface with burnt terracotta signal accents.",
+        "tokens": {
+          "bg_canvas": "#faf6f0",
+          "bg_surface": "#f1ebe1",
+          "bg_elevated": "#e7dfd1",
+          "border_subtle": "#d5cab8",
+          "ink_primary": "#231f1b",
+          "ink_muted": "#6e655c",
+          "accent": "#c85233",
+          "accent_glow": "rgba(200, 82, 51, 0.2)",
+          "status_ok": "#2f7d5b",
+          "status_warn": "#b97714",
+          "status_err": "#b8353a"
+        },
+        "motion": {
+          "recording": "#c85233",
+          "preprocessing": "#b97714",
+          "audio_creation": "#2f7d5b",
+          "grid": "rgba(35, 31, 27, 0.08)",
+          "glow": "rgba(200, 82, 51, 0.22)"
+        }
+      }
+    },
+    {
+      "id": "forest-moss",
+      "name": "Forest Moss",
+      "version": "1.0.0",
+      "mode": "dark",
+      "author": "Klangfeld Community",
+      "description": "Deep pine studio theme with luminous emerald and mint synthesis curves.",
+      "theme": {
+        "id": "forest-moss",
+        "name": "Forest Moss",
+        "version": "1.0.0",
+        "mode": "dark",
+        "author": "Klangfeld Community",
+        "description": "Deep pine studio theme with luminous emerald and mint synthesis curves.",
+        "tokens": {
+          "bg_canvas": "#0b1411",
+          "bg_surface": "#12201b",
+          "bg_elevated": "#192d26",
+          "border_subtle": "#274137",
+          "ink_primary": "#ebf5f0",
+          "ink_muted": "#8cae9f",
+          "accent": "#34d399",
+          "accent_glow": "rgba(52, 211, 153, 0.24)",
+          "status_ok": "#4ade80",
+          "status_warn": "#facc15",
+          "status_err": "#fb7185"
+        },
+        "motion": {
+          "recording": "#34d399",
+          "preprocessing": "#facc15",
+          "audio_creation": "#38bdf8",
+          "grid": "rgba(235, 245, 240, 0.07)",
+          "glow": "rgba(52, 211, 153, 0.28)"
+        }
+      }
+    }
+  ]
+}

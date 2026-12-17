@@ -1,39 +1,64 @@
 # Klangfeld
 
-**Cross-platform voice dictation daemon & desktop console for Linux (Ubuntu 22.04+, Wayland & X11), macOS (Apple Silicon & Intel), and Windows (10/11).**
-*(Originally started as `roysarvesh/voxa-linux`)*
+**Voice dictation and permission-gated voice actions for Linux (Ubuntu 22.04+, Wayland & X11), macOS, and Windows.**
 
-Hold a key, speak, let go. Clean text lands at your cursor in any application.
+Hold your talk key, speak naturally, and let go—clean text lands right where your cursor is blinking, or say *"Open WhatsApp"* to launch an approved app with your explicit permission.
 
-## Architecture & Capabilities
+---
 
-- **`klangfeld-d` & `klangfeld-ctl`**: Background daemon (`Idle -> Recording -> Transcribing -> Cleaning -> Injecting / Error`) over local IPC (`$XDG_RUNTIME_DIR/klangfeld/klangfeld.sock` on Linux, Unix domain socket on macOS, Named Pipe `\\.\pipe\klangfeld-<user>` on Windows) streaming NDJSON RPC events.
-- **Hybrid Speech & Text Pipeline**: Groq / OpenAI-compatible cloud endpoints with **offline `whisper.cpp` & local LLM fallback**, context- & app-aware profiles, style presets, custom dictionary, dynamic voice snippets/macros (`{{date}}`, `{{time}}`, `{{clipboard}}`, `{{env:VAR}}`), and opt-in encrypted SQLite history with replay & undo.
-- **Token-Efficient AI Harnessing**: Routes short/clean dictations around LLM cleanup, compresses style/dictionary instructions into cached prefixes (`PromptPrefixCache`), bounds transcript/selection token budgets, and tracks tokens saved.
-- **Desktop UI**: Electron Studio Talkback Console (`electron/`) following [DESIGN.md](DESIGN.md), with live waveform, close-to-tray, and tabs for Home, History, Style, Dictionary, Snippets & Macros, App Profiles, Doctor, and Settings.
+## Download Klangfeld
+
+Choose the package for your operating system:
+
+| Platform | Package | Latest Direct Download |
+|---|---|---|
+| **Linux (Ubuntu / Debian)** | `.deb` package (Wayland & X11) | [klangfeld-linux-all.deb](https://github.com/roysarvesh/voxa-linux/releases/latest/download/klangfeld-linux-all.deb) |
+| **Linux (Portable)** | `AppImage` (`x86_64`) | [klangfeld-linux-x86_64.AppImage](https://github.com/roysarvesh/voxa-linux/releases/latest/download/klangfeld-linux-x86_64.AppImage) |
+| **Windows (10 / 11)** | Portable `.zip` (`x64`) | [klangfeld-windows-x64.zip](https://github.com/roysarvesh/voxa-linux/releases/latest/download/klangfeld-windows-x64.zip) |
+| **macOS (Apple Silicon)** | `.tar.gz` (`arm64`) | [klangfeld-macos-arm64.tar.gz](https://github.com/roysarvesh/voxa-linux/releases/latest/download/klangfeld-macos-arm64.tar.gz) |
+| **macOS (Intel)** | `.tar.gz` (`x64`) | [klangfeld-macos-x64.tar.gz](https://github.com/roysarvesh/voxa-linux/releases/latest/download/klangfeld-macos-x64.tar.gz) |
+| **Verification** | SHA-256 Checksums | [SHA256SUMS.txt](https://github.com/roysarvesh/voxa-linux/releases/latest/download/SHA256SUMS.txt) |
+
+> **Pinned versions:** To download a specific version (such as `v3.0.0`), browse [GitHub Releases](https://github.com/roysarvesh/voxa-linux/releases) or replace `latest/download/<file>` with `download/v3.0.0/<versioned-file>`.
+
+---
 
 ## Quick Start
 
+### Linux (Ubuntu 22.04+, Wayland & X11)
 ```bash
-pip install --user -e .
+# Install the .deb package (or install via pip from source)
+sudo apt install ./klangfeld-linux-all.deb
+sudo apt install -y pipewire-bin wl-clipboard xclip xdotool ydotool
+
+# Check readiness & start the background service
 klangfeld-ctl doctor
-klangfeld-ctl set-key "gsk_your_key_here"
-klangfeld-d
+systemctl --user enable --now klangfeld-d
 ```
 
-In another terminal (or bound to a global shortcut):
+### macOS & Windows
+- **macOS:** Extract the `.tar.gz`, move `Klangfeld.app` to `/Applications`, allow Accessibility under **System Settings → Privacy & Security → Accessibility**, and run `klangfeld-ctl doctor`.
+- **Windows:** Extract `klangfeld-windows-x64.zip`, optionally run `install-task.ps1` for logon startup, and launch `klangfeld-d.bat`.
+
+---
+
+## What It Does
+
+- **Push-to-Talk & Hands-Free Dictation:** Hold to speak, or double-tap to lock recording hands-free. Empty or silent recordings are automatically skipped during preprocessing.
+- **3-Stage Audio Motion Visuals:** Distinct, reduced-motion-aware visual feedback for **Recording**, **Audio Preprocessing**, and **Audio Creation**.
+- **Permission-Gated App Launching:** Say *"Open WhatsApp"* (or any installed app) and approve with **Allow Once**, **Always Allow**, or **Deny**—backed by a central **App Permissions** manager and action log.
+- **Themes:** Switch between built-in **Midnight**, **Daylight**, **Slate**, and **High Contrast** themes, download curated themes, or import/export `.json` theme bundles.
+- **Automatic `skills.md` Harness:** Automatically discovers installed apps, active snippets, and permissions into `skills.md` without manual editing.
+- **Privacy & Offline Ready:** Works with your own Groq/OpenAI-compatible API key or offline local `whisper.cpp` + local LLM fallback. Keys stay strictly in your user config (`0600`) or environment variables.
+
+---
+
+## Architecture & Development
+
+- [Design Tokens & Motion Language (`DESIGN.md`)](DESIGN.md)
+- [Upstream Audit & Linux Architecture Mapping (`docs/ARCHITECTURE_AUDIT.md`)](docs/ARCHITECTURE_AUDIT.md)
+
 ```bash
-klangfeld-ctl toggle
-```
-
-## Platform Setup
-
-- **Linux (Ubuntu 22.04+, Wayland & X11):** `packaging/systemd/klangfeld-d.service` (`systemctl --user enable --now klangfeld-d`) and optional `packaging/udev/99-voxa-uinput.rules`.
-- **macOS (Apple Silicon & Intel):** `packaging/launchd/com.klangfeld.daemon.plist` (`launchctl load ~/Library/LaunchAgents/com.klangfeld.daemon.plist`) and grant Accessibility (`AXIsProcessTrusted`) in System Settings.
-- **Windows (10/11):** `packaging/windows/install-task.ps1` for logon startup, WASAPI/DirectShow capture, Win32 `SendKeys`/`SendInput` paste, and Named Pipe IPC.
-
-## Running Tests
-
-```bash
+pip install --user -e ".[dev]"
 python3 -m pytest -v
 ```

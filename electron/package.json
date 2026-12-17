@@ -1,8 +1,8 @@
 {
   "name": "klangfeld-ui",
   "productName": "Klangfeld",
-  "version": "2.0.0",
-  "description": "Cross-platform Studio Talkback Console & Tray UI for Klangfeld (Linux, macOS, Windows)",
+  "version": "3.0.0",
+  "description": "User-first Cross-Platform Voice Dictation & Voice-Action Console (Linux, macOS, Windows)",
   "main": "main.js",
   "scripts": {
     "start": "electron ."

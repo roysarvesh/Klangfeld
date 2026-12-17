@@ -167,7 +167,15 @@ class KlangfeldConfig:
     max_selection_chars: int = 2400
     bypass_llm_max_words: int = 7
 
-    # Context-aware profiles & history
+    # Context-aware profiles, themes, skills & app actions
+    theme: str = "midnight"
+    theme_catalog_url: str = (
+        "https://raw.githubusercontent.com/roysarvesh/voxa-linux/main/klangfeld/data/theme_catalog.json"
+    )
+    spoken_feedback: bool = False
+    skills_auto_update: bool = True
+    skills_use_llm: bool = False
+    app_actions_enabled: bool = True
     app_profiles_enabled: bool = True
     profiles: list[dict[str, Any]] = field(default_factory=lambda: list(DEFAULT_PROFILES))
     history_enabled: bool = True

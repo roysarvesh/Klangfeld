@@ -1,51 +1,38 @@
 # Klangfeld Design System (`DESIGN.md`)
 
-> Exported from `getdesign.ai` and refined in Figma for the **Klangfeld** cross-platform desktop console (Linux, macOS, Windows).
+> User-first design tokens, 3-stage audio motion language, and OS-adaptive UI rules for **Klangfeld**.
 
-## 1. Design Tokens
+## 1. UX Principles & Copy Rules
 
-### Color Palette (Dark Studio Theme)
-| Token | Value | Usage |
-|---|---|---|
-| `--bg-canvas` | `#090A0F` | App background, main viewport |
-| `--bg-surface` | `#12141D` | Sidebar, cards, input backgrounds |
-| `--bg-elevated` | `#1A1D29` | Active nav item, hover states, modals |
-| `--border-subtle` | `#262A38` | Card borders, dividers, input outlines |
-| `--ink-primary` | `#F4F6FB` | Primary headings, body text |
-| `--ink-muted` | `#8E95A8` | Secondary labels, metadata, hints |
-| `--accent-signal` | `#FF2E93` | Studio talk button, active waveform, primary CTAs |
-| `--accent-signal-glow` | `rgba(255, 46, 147, 0.24)` | Talk button halo, recording pulse |
-| `--status-ok` | `#36D399` | Doctor PASS, daemon connected |
-| `--status-warn` | `#FBBD23` | Doctor WARN, fallback active |
-| `--status-err` | `#FF6B8B` | Doctor FAIL, daemon error state |
+1. **Show only what users need:** Primary navigation uses plain, action-oriented labels (**Dictate**, **App Permissions**, **Themes**, **History**, **Words & Snippets**, **Settings**).
+2. **Progressive disclosure:** Engine URLs, local `whisper.cpp` commands, Readiness Doctor, and the automatic `skills.md` viewer live inside a collapsed **Advanced & Diagnostics** drawer in Settings.
+3. **OS-adaptive controls:** Settings render only controls relevant to the active platform (`Linux` Wayland/X11 injector vs. `macOS` Accessibility vs. `Windows` logon task).
+4. **Reduced motion & idle throttling:** `AudioMotionEngine` cancels `requestAnimationFrame` immediately in `Idle` and disables loops under `prefers-reduced-motion: reduce`.
 
-### Typography
-- **UI Sans**: `"Inter", "Space Grotesk", system-ui, -apple-system, sans-serif`
-- **Monospace**: `"JetBrains Mono", ui-monospace, SFMono-Regular, monospace`
-- **Scale**:
-  - Console State Heading: `28px` / `600` / `line-height: 1.15`
-  - Page Heading (`h1`): `24px` / `600`
-  - Section Heading (`h3`): `16px` / `600`
-  - Body: `14px` / `400` / `line-height: 1.5`
-  - Meta / Badges: `12px` / `500`
+## 2. Built-in & Downloadable Themes (`klangfeld/themes.py`)
 
-### Radii & Spacing
-- `--radius-sm`: `8px` (inputs, buttons)
-- `--radius-md`: `12px` (cards, list items)
-- `--radius-lg`: `20px` (Studio Talkback Console)
-- `--radius-pill`: `9999px` (mode chips, status badges, talk button)
-- Grid unit: `4px` base (`12px`, `16px`, `24px`, `28px` rhythm).
+Four built-in themes + curated downloadable catalog (`klangfeld/data/theme_catalog.json`), all sharing a unified schema (`tokens` + `motion`):
 
-## 2. Component Hierarchy
+| Theme ID | Mode | Canvas | Surface | Accent |
+|---|---|---|---|---|
+| `midnight` (Default) | Dark | `#090a0f` | `#12141d` | `#ff2e93` |
+| `daylight` | Light | `#f7f8fb` | `#ffffff` | `#db2777` |
+| `slate` | Dark | `#0f172a` | `#1e293b` | `#38bdf8` |
+| `high-contrast` | Dark | `#000000` | `#0a0a0a` | `#ffd60a` |
 
-1. **AppShell** (`220px` fixed sidebar + fluid main stage)
-   - **Sidebar**: Brand mark (`Klangfeld`), Navigation (`Home`, `History`, `Style`, `Dictionary`, `Snippets & Macros`, `App Profiles`, `Doctor`, `Settings`), Connection Footer (daemon status dot, OS/session badge).
-   - **Tray**: Close-to-tray behavior across Linux/macOS/Windows with `Toggle Dictation`, `Undo Last Injection`, `Open Klangfeld`, `Quit`.
-2. **TalkbackConsole** (Hero card on `Home`)
-   - Circular `136px` **TalkButton** (`Idle` = signal magenta, `Recording` = inverted white with pulse ring).
-   - **StateReadout** (`Idle`, `Recording`, `Transcribing`, `Cleaning`, `Injecting`, `Error`).
-   - **LiveWaveform** (`Canvas` 32-bar RMS visualizer driven by `level` IPC events).
-   - **ModeChips** (`clean`, `email`, `chat`, `prompt`, `notes`, `developer`, `custom`, `raw`).
-   - **TokenTelemetryStrip** (shows LLM bypass rate & cached prefix hits alongside weekly words, WPM, time saved).
-3. **DiagnosticCards** (`Doctor` tab)
-   - Status badge (`PASS` / `WARN` / `FAIL`) + platform-specific remediation command (`systemd`/`uinput` on Linux, `AXIsProcessTrusted` on macOS, `SendInput`/WASAPI on Windows).
+Downloadable catalog entries (`nord-aurora`, `warm-paper`, `forest-moss`) and user-imported `.json` bundles pass strict color sanitization (`validate_theme`) before persisting.
+
+## 3. Three-Stage Audio Motion Graphs (`electron/motion.js`)
+
+| Stage | Trigger State | Visual Form | Motion Token |
+|---|---|---|---|
+| **Stage 1: Recording** | `Recording` | 32-bar symmetric live mic waveform with peak-hold markers | `motion.recording` |
+| **Stage 2: Preprocessing** | `Preprocessing`, `Transcribing`, `Cleaning` | Dual-layer signal-conditioning wave + VAD noise-gate sweep band | `motion.preprocessing` |
+| **Stage 3: Audio Creation** | `AudioCreation` | Harmonic dual-ribbon synthesis wave + bottom progress bar | `motion.audio_creation` |
+| **Idle** | `Idle`, `ActionPending`, `Error` | Calm static baseline (zero animation frames) | `motion.grid` |
+
+## 4. Permission-Gated Voice Actions
+
+Voice app commands (*"Open WhatsApp"*) never execute silently unless explicitly permitted:
+- Inline **Permission Banner** offers **Allow Once**, **Always Allow**, or **Deny**.
+- Central **App Permissions** tab displays per-app policies (`Ask Every Time` / `Always Allow` / `Deny`) and a live **Recent App Actions** log.

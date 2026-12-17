@@ -25,9 +25,12 @@ body{margin:0;background:var(--bg-canvas);color:var(--ink-primary);font:14px/1.5
 h1,h2,h3{margin:0;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:36px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);background:var(--bg-surface);padding:0 14px}
-input,select,textarea{border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-surface);padding:8px 12px;width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent-signal);outline-offset:2px}
+input,select,textarea{border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-canvas);padding:8px 12px;width:100%}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent-signal)}
-code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
 .side{background:var(--bg-surface);border-right:1px solid var(--border-subtle);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;padding:4px 10px 16px}
@@ -37,31 +40,50 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
 .foot{margin-top:auto;padding:10px;font-size:12px;color:var(--ink-muted)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink-muted);margin-right:6px}
 .dot.on{background:var(--status-ok);box-shadow:0 0 8px var(--status-ok)}
-main{padding:28px;max-width:1040px;width:100%}
+main{padding:28px;max-width:1020px;width:100%}
 .view{display:none}.view.on{display:block}
-.console{background:radial-gradient(120% 140% at 0% 0%,#351029 0%,var(--bg-surface) 60%,var(--bg-canvas) 100%);border:1px solid #45213a;border-radius:var(--radius-lg);padding:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
-.talk{width:136px;aspect-ratio:1;border-radius:9999px;border:0;background:var(--accent-signal);color:#fff;font-weight:700;font-size:16px;box-shadow:0 0 0 10px var(--accent-glow)}
-.talk.rec{background:#fff;color:var(--accent-signal);box-shadow:0 0 0 14px rgba(255,46,147,.32)}
-.state{font-size:28px;font-weight:600;line-height:1.15}
-.wave{height:56px;width:100%}
-.live{min-height:40px;color:#e0cfd9}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+
+.perm-banner{border:1px solid var(--status-warn);background:var(--bg-surface);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:18px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.perm-banner.on{display:flex}
+
+.console{background:radial-gradient(120% 140% at 0% 0%,var(--accent-glow) 0%,var(--bg-surface) 60%,var(--bg-canvas) 100%);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.talk{width:132px;aspect-ratio:1;border-radius:9999px;border:0;background:var(--accent-signal);color:#fff;font-weight:700;font-size:15px;box-shadow:0 0 0 10px var(--accent-glow);transition:transform .14s}
+.talk:active{transform:scale(.97)}
+.talk.rec{background:#fff;color:var(--accent-signal);box-shadow:0 0 0 14px var(--accent-glow)}
+.state-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.state{font-size:26px;font-weight:600;line-height:1.15}
+.stage-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:9999px;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--ink-muted)}
+.motion-box{position:relative;margin:10px 0;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:6px 10px}
+.motion-box canvas{display:block;width:100%;height:74px}
+.live{min-height:36px;color:var(--ink-primary);opacity:.9}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{min-height:30px;border-radius:9999px;border:1px solid var(--border-subtle);background:none;font-size:12px}
 .chip[aria-pressed=true]{background:var(--accent-signal);border-color:var(--accent-signal);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--accent-signal);border-bottom:1px solid var(--border-subtle);margin:20px 0}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--accent-signal);border-bottom:1px solid var(--border-subtle);margin:20px 0}
 .stats div{padding:12px 8px}.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--ink-muted)}
-.entry{border-bottom:1px solid var(--border-subtle);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.entry .meta{font-size:12px;color:var(--ink-muted)}
-.acts{display:flex;gap:6px;align-items:start}
+
 .card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.theme-card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px;display:grid;gap:8px}
+.theme-card.active{border:2px solid var(--accent-signal)}
+.swatches{display:flex;gap:6px}
+.swatches i{width:18px;height:18px;border-radius:9999px;border:1px solid var(--border-subtle);display:inline-block}
+.entry{border-bottom:1px solid var(--border-subtle);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.meta{font-size:12px;color:var(--ink-muted)}
+.acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:9999px;background:var(--bg-elevated)}
 .badge.pass{color:var(--status-ok)}.badge.warn{color:var(--status-warn)}.badge.fail{color:var(--status-err)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 label.f{display:grid;gap:6px;margin:10px 0;font-weight:500}
 label.f small{font-weight:400;color:var(--ink-muted);font-size:12px}
 .tog{display:flex;gap:10px;align-items:center;margin:10px 0}
-.primary{background:var(--accent-signal);border-color:var(--accent-signal);color:#fff}
+.primary{background:var(--accent-signal);border-color:var(--accent-signal);color:#fff;font-weight:600}
 .row{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-top:8px}
+details.adv{margin-top:20px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:12px 16px;background:var(--bg-surface)}
+details.adv summary{cursor:pointer;font-weight:600}
+pre.skills-view{max-height:260px;overflow:auto;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:12px;white-space:pre-wrap}
+@media(max-width:680px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.console{grid-template-columns:1fr;justify-items:center}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -69,13 +91,11 @@ label.f small{font-weight:400;color:var(--ink-muted);font-size:12px}
 <aside class="side">
   <div class="brand"><i></i>Klangfeld</div>
   <nav class="nav" id="nav">
-    <button data-v="home" aria-current="true">Home</button>
+    <button data-v="dictate" aria-current="true">Dictate</button>
+    <button data-v="apps">App Permissions</button>
+    <button data-v="themes">Themes</button>
     <button data-v="history">History</button>
-    <button data-v="style">Style</button>
-    <button data-v="dict">Dictionary</button>
-    <button data-v="snips">Snippets & Macros</button>
-    <button data-v="profiles">App Profiles</button>
-    <button data-v="doctor">Doctor</button>
+    <button data-v="words">Words &amp; Snippets</button>
     <button data-v="settings">Settings</button>
   </nav>
   <div class="foot">
@@ -83,150 +103,316 @@ label.f small{font-weight:400;color:var(--ink-muted);font-size:12px}
     <div id="sessionLbl" style="margin-top:4px"></div>
   </div>
 </aside>
+
 <main>
-  <section class="view on" id="v-home">
+  <!-- DICTATE -->
+  <section class="view on" id="v-dictate">
+    <div class="perm-banner" id="permBanner"></div>
+
     <div class="console">
-      <button class="talk" id="talkBtn">Talk</button>
+      <button class="talk" id="talkBtn">Start</button>
       <div>
-        <div class="state" id="stateLbl">Idle</div>
-        <canvas class="wave" id="wave"></canvas>
-        <div class="live" id="liveLbl">Hold your talk key or click Talk. Clean text lands at your cursor.</div>
+        <div class="state-row">
+          <div class="state" id="stateLbl">Ready</div>
+          <span class="stage-pill" id="stagePill">Idle</span>
+        </div>
+        <div class="motion-box"><canvas id="motionCanvas"></canvas></div>
+        <div class="live" id="liveLbl">Hold your talk key or press Start. Clean text appears at your cursor.</div>
         <div class="chips" id="chips"></div>
       </div>
     </div>
-    <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
-      <button id="undoBtn">Undo Last Injection</button>
-      <span class="meta" id="profileLbl"></span>
+
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button id="undoBtn">Undo Last Text</button>
+      <button id="previewPrepBtn" class="meta">Preview: Audio Cleanup</button>
+      <button id="previewSpeakBtn" class="meta">Preview: Spoken Audio</button>
+      <span class="meta" id="profileLbl" style="margin-left:auto"></span>
     </div>
+
     <div class="stats">
       <div><b id="sWords">0</b><span>words this week</span></div>
-      <div><b id="sWpm">0</b><span>avg WPM</span></div>
-      <div><b id="sSaved">0m</b><span>saved vs typing</span></div>
+      <div><b id="sWpm">0</b><span>avg words / min</span></div>
+      <div><b id="sSaved">0m</b><span>time saved</span></div>
       <div><b id="sCount">0</b><span>dictations</span></div>
-      <div><b id="sBypass">0</b><span>LLM bypassed</span></div>
-      <div><b id="sTokSaved">0</b><span>tokens saved</span></div>
     </div>
-    <h3>Latest</h3>
+
+    <h3>Recent</h3>
     <div id="recent"></div>
   </section>
 
+  <!-- APP PERMISSIONS -->
+  <section class="view" id="v-apps">
+    <div class="head">
+      <div>
+        <h1>App Permissions</h1>
+        <p class="meta" style="margin:4px 0 0">Choose which apps Klangfeld may open when you say "Open &lt;App&gt;".</p>
+      </div>
+      <button class="primary" id="scanAppsBtn">Scan Installed Apps</button>
+    </div>
+    <input id="appSearch" placeholder="Filter apps (e.g. WhatsApp, Terminal, Firefox)…" style="max-width:340px;margin-bottom:12px">
+    <div id="appsList"></div>
+    <h2 style="margin:22px 0 10px;font-size:16px">Recent App Actions</h2>
+    <div id="actionLogList"></div>
+  </section>
+
+  <!-- THEMES -->
+  <section class="view" id="v-themes">
+    <div class="head">
+      <div>
+        <h1>Themes</h1>
+        <p class="meta" style="margin:4px 0 0">Customize colors across the workspace and all 3 audio motion graphs.</p>
+      </div>
+      <div class="acts">
+        <button id="importThemeBtn">Import Theme (.json)</button>
+        <button id="exportThemeBtn">Export Active Theme</button>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:10px">Installed Themes</h3>
+    <div class="grid2" id="installedThemes"></div>
+
+    <div class="head" style="margin-top:24px">
+      <div>
+        <h3>Download Theme</h3>
+        <p class="meta" id="catalogNotice" style="margin:4px 0 0"></p>
+      </div>
+      <button id="refreshCatalogBtn">Check Online Catalog</button>
+    </div>
+    <div class="grid2" id="catalogThemes"></div>
+
+    <details class="adv" style="margin-top:18px">
+      <summary>Paste Theme JSON</summary>
+      <textarea id="pasteThemeJson" rows="5" placeholder='{"id":"my-theme","name":"My Theme",...}' style="margin-top:10px"></textarea>
+      <button class="primary" id="importPasteBtn" style="margin-top:8px">Import JSON</button>
+      <div class="meta" id="themeStatusMsg" style="margin-top:6px"></div>
+    </details>
+  </section>
+
+  <!-- HISTORY -->
   <section class="view" id="v-history">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div class="head">
       <h1>History</h1>
-      <input id="histQuery" placeholder="Search transcripts…" style="max-width:280px">
+      <input id="histQuery" placeholder="Search what you said…" style="max-width:280px">
     </div>
     <div id="histList"></div>
   </section>
 
-  <section class="view" id="v-style">
-    <h1>Style & Command Mode</h1>
-    <label class="f">Custom Style Instructions<textarea id="customStyle" rows="4"></textarea></label>
-    <label class="f">Wake Word<small>Say "Hey &lt;Wake&gt;, make this concise"</small><input id="wakeWord"></label>
-    <button class="primary" id="saveStyleBtn">Save Style Settings</button>
-  </section>
-
-  <section class="view" id="v-dict">
-    <h1>Dictionary</h1>
-    <div class="row">
-      <input id="dFrom" placeholder="Heard as">
-      <input id="dTo" placeholder="Write as">
-      <button class="primary" id="dAddBtn">Add</button>
+  <!-- WORDS & SNIPPETS -->
+  <section class="view" id="v-words">
+    <h1>Custom Words &amp; Snippets</h1>
+    <div class="card" style="margin-top:14px">
+      <h3>Always Spell It Your Way</h3>
+      <div class="row">
+        <input id="dFrom" placeholder="Heard as (e.g. klang feld)">
+        <input id="dTo" placeholder="Write as (e.g. Klangfeld)">
+        <button class="primary" id="dAddBtn">Add Word</button>
+      </div>
+      <div id="dictList"></div>
     </div>
-    <div id="dictList"></div>
-  </section>
-
-  <section class="view" id="v-snips">
-    <h1>Snippets & Macros</h1>
-    <p style="color:var(--ink-muted)">Supports <code>{{date}}</code>, <code>{{time}}</code>, <code>{{datetime}}</code>, <code>{{clipboard}}</code>, <code>{{env:VAR}}</code>.</p>
-    <div class="row">
-      <input id="sTrig" placeholder="Trigger phrase">
-      <input id="sText" placeholder="Expansion template">
-      <button class="primary" id="sAddBtn">Add</button>
+    <div class="card">
+      <h3>Voice Snippets</h3>
+      <p class="meta" style="margin:4px 0 8px">Say a short trigger phrase to insert full text. Supports <code>{{date}}</code>, <code>{{time}}</code>, <code>{{clipboard}}</code>.</p>
+      <div class="row">
+        <input id="sTrig" placeholder="Trigger phrase">
+        <input id="sText" placeholder="Text to insert">
+        <button class="primary" id="sAddBtn">Add Snippet</button>
+      </div>
+      <div id="snipList"></div>
     </div>
-    <div id="snipList"></div>
   </section>
 
-  <section class="view" id="v-profiles">
-    <h1>Context- & App-Aware Profiles</h1>
-    <p style="color:var(--ink-muted)">Automatically adapts style & paste shortcut across Linux, macOS, and Windows apps.</p>
-    <div id="profList"></div>
-  </section>
-
-  <section class="view" id="v-doctor">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <h1>Readiness Doctor</h1>
-      <button class="primary" id="runDocBtn">Re-run Checks</button>
-    </div>
-    <div id="docResults"></div>
-  </section>
-
+  <!-- SETTINGS -->
   <section class="view" id="v-settings">
-    <h1>Settings</h1>
-    <div class="grid2">
-      <label class="f">Engine<select id="engine">
-        <option value="auto">Auto (Cloud BYOK + Local Fallback)</option>
-        <option value="groq">Groq Cloud</option>
-        <option value="openai">OpenAI-Compatible Cloud</option>
-        <option value="local">Local Offline Only (whisper.cpp + Local LLM)</option>
-      </select></label>
-      <label class="f">Language<select id="language">
-        <option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option>
-        <option value="de">German</option><option value="auto">Auto-detect</option>
-      </select></label>
-      <label class="f">Cloud API Key (stored 0600)<input id="apiKey" type="password" placeholder="gsk_… or sk-…"></label>
-      <label class="f">Microphone<select id="micSel"><option value="">System default</option></select></label>
-      <label class="f">Cloud Base URL<input id="cloudUrl"></label>
-      <label class="f">Local whisper.cpp Command<input id="localAsrCmd"></label>
-      <label class="f">Local LLM Base URL<input id="localLlmUrl"></label>
-      <label class="f">Injector Tier<select id="injectorTier">
-        <option value="auto">Auto</option><option value="wtype">wtype</option><option value="ydotool">ydotool</option>
-        <option value="xdotool">xdotool</option><option value="clipboard">Clipboard only</option>
-      </select></label>
+    <div class="head"><h1>Settings</h1></div>
+
+    <div class="card">
+      <h3>Everyday Behaviour</h3>
+      <div class="grid2">
+        <label class="f">Language<select id="language">
+          <option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option>
+          <option value="de">German</option><option value="auto">Auto-detect</option>
+        </select></label>
+        <label class="f">Microphone<select id="micSel"><option value="">System default</option></select></label>
+        <label class="f">Assistant Wake Word<small>Say "Hey &lt;Name&gt;, make this shorter"</small><input id="wakeWord"></label>
+        <label class="f">Custom Writing Style<input id="customStyle" placeholder="e.g. Short, direct sentences"></label>
+      </div>
+      <label class="tog"><input type="checkbox" id="handsFree">Double-tap talk key for hands-free mode</label>
+      <label class="tog"><input type="checkbox" id="autoPaste">Automatically insert text at cursor</label>
+      <label class="tog"><input type="checkbox" id="appProfiles">Adapt formatting to the active app (code vs. email/chat)</label>
+      <label class="tog"><input type="checkbox" id="vadEnabled">Automatically skip empty or silent recordings</label>
+      <label class="tog"><input type="checkbox" id="appActions">Allow voice app launching ("Open WhatsApp") with permission check</label>
+      <label class="tog"><input type="checkbox" id="spokenFeedback">Speak gentle audio confirmation after finishing</label>
+      <label class="tog"><input type="checkbox" id="histEncrypt">Encrypt saved transcript history on this device</label>
+      <button class="primary" id="saveDailyBtn" style="margin-top:8px">Save Preferences</button>
     </div>
-    <label class="tog"><input type="checkbox" id="handsFree">Hands-free double-tap lock</label>
-    <label class="tog"><input type="checkbox" id="autoPaste">Auto-paste into active app</label>
-    <label class="tog"><input type="checkbox" id="appProfiles">Enable Context-/App-Aware Profiles</label>
-    <label class="tog"><input type="checkbox" id="histEncrypt">Encrypt local transcript history</label>
-    <label class="tog"><input type="checkbox" id="preferOffline">Prefer offline local ASR/LLM when available</label>
-    <button class="primary" id="saveSetBtn">Save Settings</button>
+
+    <!-- OS-SPECIFIC CARD (only renders active platform controls) -->
+    <div class="card" id="osSpecificCard"></div>
+
+    <!-- COLLAPSED ADVANCED & DIAGNOSTICS -->
+    <details class="adv">
+      <summary>Advanced &amp; Diagnostics (Speech Engine, System Health, Skills Manifest)</summary>
+      <div class="grid2" style="margin-top:14px">
+        <label class="f">Transcription Engine<select id="engine">
+          <option value="auto">Auto (Cloud + Local Offline Fallback)</option>
+          <option value="groq">Groq Cloud</option>
+          <option value="openai">OpenAI-Compatible Cloud</option>
+          <option value="local">Offline Local Only (whisper.cpp)</option>
+        </select></label>
+        <label class="f">API Key (stored privately, 0600)<input id="apiKey" type="password" placeholder="gsk_… or sk-…"></label>
+        <label class="f">Cloud API Base URL<input id="cloudUrl"></label>
+        <label class="f">Local whisper.cpp Command<input id="localAsrCmd"></label>
+        <label class="f">Local LLM Endpoint<input id="localLlmUrl"></label>
+      </div>
+      <label class="tog"><input type="checkbox" id="preferOffline">Prefer offline local models whenever available</label>
+      <button class="primary" id="saveAdvBtn">Save Advanced Settings</button>
+
+      <div class="head" style="margin-top:20px">
+        <h3>Readiness Doctor</h3>
+        <button id="runDocBtn">Re-run Checks</button>
+      </div>
+      <div id="docResults"></div>
+
+      <div class="head" style="margin-top:20px">
+        <h3>Automatic skills.md Manifest</h3>
+        <div class="acts">
+          <button id="refreshSkillsBtn">Regenerate</button>
+          <button id="exportSkillsBtn">Export skills.md</button>
+        </div>
+      </div>
+      <pre class="skills-view" id="skillsContent">Loading skills.md…</pre>
+    </details>
   </section>
 </main>
 </div>
+
+<script src="./motion.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODES = ['clean','email','chat','prompt','notes','developer','custom','raw'];
-let cfg = {}, level = 0;
+
+const STATE_LABELS = {
+  Idle: ['Ready', 'Idle'],
+  Recording: ['Listening…', 'Stage 1 · Recording'],
+  Preprocessing: ['Cleaning audio…', 'Stage 2 · Preprocessing'],
+  Transcribing: ['Understanding speech…', 'Stage 2 · Preprocessing'],
+  Cleaning: ['Polishing text…', 'Stage 2 · Preprocessing'],
+  AudioCreation: ['Creating audio…', 'Stage 3 · Audio Creation'],
+  Injecting: ['Inserting text…', 'Inserting'],
+  ActionPending: ['Permission needed', 'Waiting'],
+  Error: ['Needs attention', 'Error']
+};
+
+let cfg = {}, caps = {}, appsCache = [], motion = null;
+
+function applyTheme(theme) {
+  if (!theme || !theme.tokens) return;
+  const r = document.documentElement;
+  const t = theme.tokens;
+  r.style.colorScheme = theme.mode === 'light' ? 'light' : 'dark';
+  r.style.setProperty('--bg-canvas', t.bg_canvas);
+  r.style.setProperty('--bg-surface', t.bg_surface);
+  r.style.setProperty('--bg-elevated', t.bg_elevated);
+  r.style.setProperty('--border-subtle', t.border_subtle);
+  r.style.setProperty('--ink-primary', t.ink_primary);
+  r.style.setProperty('--ink-muted', t.ink_muted);
+  r.style.setProperty('--accent-signal', t.accent);
+  r.style.setProperty('--accent-glow', t.accent_glow);
+  r.style.setProperty('--status-ok', t.status_ok);
+  r.style.setProperty('--status-warn', t.status_warn);
+  r.style.setProperty('--status-err', t.status_err);
+  if (motion && theme.motion) motion.setTheme(theme.motion);
+}
+
+motion = new window.AudioMotionEngine($('#motionCanvas'));
 
 $$('#nav button').forEach(b => b.onclick = () => {
   $$('#nav button').forEach(x => x.setAttribute('aria-current', x === b));
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
-  if (b.dataset.v === 'history') loadHistory();
-  if (b.dataset.v === 'doctor') loadDoctor();
+  if (b.dataset.v === 'apps') loadApps();
+  if (b.dataset.v === 'themes') loadThemes();
+  if (b.dataset.v === 'history') loadHistory(false);
+  if (b.dataset.v === 'settings') { loadDoctor(); loadSkills(); }
 });
 
+function setStageUI(state, payload) {
+  const [title, pill] = STATE_LABELS[state] || [state, state];
+  $('#stateLbl').textContent = title;
+  $('#stagePill').textContent = pill;
+  $('#talkBtn').classList.toggle('rec', state === 'Recording');
+  $('#talkBtn').textContent = state === 'Recording' ? 'Stop' : 'Start';
+  if (motion) motion.setStage(state, payload);
+}
+
 function renderChips() {
-  $('#chips').innerHTML = MODES.map(m => `<button class="chip" data-mode="${m}" aria-pressed="${cfg.mode === m}">${m}</button>`).join('');
+  $('#chips').innerHTML = MODES.map(m =>
+    `<button class="chip" data-mode="${esc(m)}" aria-pressed="${cfg.mode === m}">${esc(m)}</button>`
+  ).join('');
   $$('.chip').forEach(c => c.onclick = async () => {
     cfg = await window.klangfeld.rpc('config.set', { mode: c.dataset.mode });
     renderChips();
   });
 }
 
-function drawWave() {
-  const cv = $('#wave');
-  const g = cv.getContext('2d');
-  cv.width = cv.clientWidth || 400;
-  cv.height = cv.clientHeight || 56;
-  g.clearRect(0, 0, cv.width, cv.height);
-  const bars = 32;
-  for (let i = 0; i < bars; i++) {
-    const h = Math.max(4, Math.min(cv.height - 6, level * 220 * (0.5 + 0.5 * Math.sin(Date.now() / 120 + i))));
-    g.fillStyle = '#ff2e93';
-    g.fillRect(i * (cv.width / bars), (cv.height - h) / 2, 5, h);
+function renderPendingBanner(pendingList) {
+  const banner = $('#permBanner');
+  if (!pendingList || !pendingList.length) {
+    banner.classList.remove('on');
+    banner.innerHTML = '';
+    return;
+  }
+  const req = pendingList[0];
+  banner.classList.add('on');
+  banner.innerHTML = `
+    <div>
+      <b>Allow Klangfeld to open ${esc(req.app_name)}?</b>
+      <div class="meta">Heard: "${esc(req.utterance)}"</div>
+    </div>
+    <div class="acts">
+      <button class="primary" data-perm-dec="allow_once" data-req="${esc(req.request_id)}">Allow Once</button>
+      <button data-perm-dec="always_allow" data-req="${esc(req.request_id)}">Always Allow</button>
+      <button data-perm-dec="deny" data-req="${esc(req.request_id)}">Deny</button>
+    </div>`;
+  banner.querySelectorAll('[data-perm-dec]').forEach(btn => {
+    btn.onclick = async () => {
+      await window.klangfeld.rpc('permissions.respond', {
+        request_id: btn.dataset.req,
+        decision: btn.dataset.permDec,
+        remember: btn.dataset.permDec === 'always_allow'
+      });
+      refresh();
+    };
+  });
+}
+
+function renderOsCard() {
+  const osName = caps.os_name || 'linux';
+  const el = $('#osSpecificCard');
+  if (osName === 'linux') {
+    el.innerHTML = `
+      <h3>Linux Integration (${esc(caps.session_type)} · ${esc(caps.desktop)})</h3>
+      <label class="f">Text Insertion Method<select id="injectorTier">
+        <option value="auto">Automatic (recommended)</option>
+        <option value="wtype">Wayland wtype</option>
+        <option value="ydotool">Wayland/X11 ydotool</option>
+        <option value="xdotool">X11 xdotool</option>
+        <option value="clipboard">Clipboard only</option>
+      </select></label>
+      <p class="meta">Background service: <code>systemctl --user enable --now klangfeld-d</code></p>`;
+    $('#injectorTier').value = cfg.injector_tier || 'auto';
+  } else if (osName === 'macos') {
+    el.innerHTML = `
+      <h3>macOS Integration (${esc(caps.arch)})</h3>
+      <p class="meta">Accessibility permission: <span class="badge ${caps.accessibility_trusted ? 'pass' : 'fail'}">${caps.accessibility_trusted ? 'Granted' : 'Needs Permission'}</span></p>
+      <p class="meta">If blocked, allow Klangfeld under <b>System Settings → Privacy &amp; Security → Accessibility</b>.</p>`;
+  } else {
+    el.innerHTML = `
+      <h3>Windows Integration</h3>
+      <p class="meta">Connected via Named Pipe IPC with WASAPI capture and SendInput paste.</p>`;
   }
 }
-setInterval(drawWave, 60);
 
 async function refresh() {
   try {
@@ -236,55 +422,58 @@ async function refresh() {
       window.klangfeld.rpc('mics').catch(() => [])
     ]);
     cfg = c;
+    caps = st.capabilities || {};
+    applyTheme(st.theme);
     $('#daemonDot').classList.add('on');
-    $('#daemonLbl').textContent = 'klangfeld-d connected';
-    $('#sessionLbl').textContent = `${st.capabilities.os_name} · ${st.capabilities.session_type} · ${st.capabilities.desktop}`;
-    $('#stateLbl').textContent = st.state;
-    $('#talkBtn').classList.toggle('rec', st.state === 'Recording');
-    $('#profileLbl').textContent = `Active profile: ${st.last_profile || 'Default'}`;
+    $('#daemonLbl').textContent = 'Connected';
+    $('#sessionLbl').textContent = `${caps.os_name || ''} · ${caps.session_type || ''}`;
+    setStageUI(st.state);
+    renderPendingBanner(st.pending_permissions);
+
+    $('#profileLbl').textContent = `Style profile: ${st.last_profile || 'Default'}`;
     if (st.last_output) $('#liveLbl').textContent = st.last_output;
     $('#sWords').textContent = st.stats.week_words;
     $('#sWpm').textContent = st.stats.avg_wpm;
     $('#sSaved').textContent = `${st.stats.saved_mins}m`;
     $('#sCount').textContent = st.stats.count;
-    if (st.harness) {
-      $('#sBypass').textContent = st.harness.llm_bypassed;
-      $('#sTokSaved').textContent = st.harness.tokens_saved_est;
-    }
 
-    $('#engine').value = cfg.engine;
     $('#language').value = cfg.language;
-    $('#cloudUrl').value = cfg.cloud_base_url;
-    $('#localAsrCmd').value = cfg.local_asr_cmd;
-    $('#localLlmUrl').value = cfg.local_llm_base_url;
-    $('#injectorTier').value = cfg.injector_tier;
+    $('#wakeWord').value = cfg.wake_word;
+    $('#customStyle').value = cfg.custom_style;
     $('#handsFree').checked = cfg.hands_free;
     $('#autoPaste').checked = cfg.auto_paste;
     $('#appProfiles').checked = cfg.app_profiles_enabled;
+    $('#vadEnabled').checked = cfg.vad_enabled;
+    $('#appActions').checked = cfg.app_actions_enabled;
+    $('#spokenFeedback').checked = cfg.spoken_feedback;
     $('#histEncrypt').checked = cfg.history_encrypt;
-    $('#preferOffline').checked = cfg.prefer_offline;
-    $('#customStyle').value = cfg.custom_style;
-    $('#wakeWord').value = cfg.wake_word;
 
-    $('#micSel').innerHTML = '<option value="">System default</option>' + mics.map(m => `<option value="${m.name}">${m.description}</option>`).join('');
+    $('#engine').value = cfg.engine;
+    $('#cloudUrl').value = cfg.cloud_base_url;
+    $('#localAsrCmd').value = cfg.local_asr_cmd;
+    $('#localLlmUrl').value = cfg.local_llm_base_url;
+    $('#preferOffline').checked = cfg.prefer_offline;
+
+    $('#micSel').innerHTML = '<option value="">System default</option>' +
+      mics.map(m => `<option value="${esc(m.name)}">${esc(m.description)}</option>`).join('');
     $('#micSel').value = cfg.mic || '';
 
     renderChips();
     renderDictSnips();
-    renderProfiles();
+    renderOsCard();
     await loadHistory(true);
   } catch (e) {
     $('#daemonDot').classList.remove('on');
-    $('#daemonLbl').textContent = 'klangfeld-d offline';
+    $('#daemonLbl').textContent = 'Service offline';
   }
 }
 
 function renderDictSnips() {
   $('#dictList').innerHTML = (cfg.dictionary || []).map((d, i) =>
-    `<div class="row"><input value="${d.from}" disabled><input value="${d.to}" disabled><button data-dx="${i}">Remove</button></div>`
+    `<div class="row"><input value="${esc(d.from)}" disabled><input value="${esc(d.to)}" disabled><button data-dx="${i}">Remove</button></div>`
   ).join('');
   $('#snipList').innerHTML = (cfg.snippets || []).map((s, i) =>
-    `<div class="row"><input value="${s.trigger}" disabled><input value="${s.text}" disabled><button data-sx="${i}">Remove</button></div>`
+    `<div class="row"><input value="${esc(s.trigger)}" disabled><input value="${esc(s.text)}" disabled><button data-sx="${i}">Remove</button></div>`
   ).join('');
   $$('[data-dx]').forEach(b => b.onclick = async () => {
     cfg.dictionary.splice(+b.dataset.dx, 1);
@@ -298,18 +487,100 @@ function renderDictSnips() {
   });
 }
 
-function renderProfiles() {
-  $('#profList').innerHTML = (cfg.profiles || []).map(p =>
-    `<div class="card"><b>${p.name}</b> <span class="badge">${p.mode}</span> <span class="badge">${p.paste_shortcut}</span><div style="font-size:12px;color:var(--ink-muted);margin-top:4px">${p.match_app}</div></div>`
-  ).join('');
+async function loadApps(scan = false) {
+  appsCache = await window.klangfeld.rpc(scan ? 'apps.refresh' : 'apps.list');
+  renderAppsList();
+  const logs = await window.klangfeld.rpc('permissions.log', { limit: 25 });
+  $('#actionLogList').innerHTML = logs.length
+    ? logs.map(l => `<div class="card"><b>${esc(l.app_name)}</b> <span class="badge ${l.status === 'launched' ? 'pass' : 'fail'}">${esc(l.status)}</span><div class="meta">"${esc(l.utterance)}" · ${esc(l.decision)}</div></div>`).join('')
+    : '<p class="meta">No app actions yet.</p>';
+}
+
+function renderAppsList() {
+  const q = ($('#appSearch').value || '').toLowerCase();
+  const filtered = appsCache.filter(a => !q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
+  $('#appsList').innerHTML = filtered.slice(0, 40).map(a => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div>
+        <b>${esc(a.name)}</b> <span class="badge">${esc(a.kind)}</span>
+        <div class="meta">${esc(a.id)}</div>
+      </div>
+      <select style="max-width:160px" data-app-pol="${esc(a.id)}" data-app-name="${esc(a.name)}">
+        <option value="ask" ${a.policy === 'ask' ? 'selected' : ''}>Ask Every Time</option>
+        <option value="always_allow" ${a.policy === 'always_allow' ? 'selected' : ''}>Always Allow</option>
+        <option value="deny" ${a.policy === 'deny' ? 'selected' : ''}>Deny</option>
+      </select>
+    </div>`).join('') || '<p class="meta">No matching apps found.</p>';
+
+  $$('[data-app-pol]').forEach(sel => sel.onchange = async () => {
+    await window.klangfeld.rpc('permissions.set', {
+      app_id: sel.dataset.appPol,
+      app_name: sel.dataset.appName,
+      policy: sel.value
+    });
+  });
+}
+
+async function loadThemes() {
+  const [list, catalog] = await Promise.all([
+    window.klangfeld.rpc('themes.list'),
+    window.klangfeld.rpc('themes.catalog')
+  ]);
+
+  $('#installedThemes').innerHTML = list.map(t => `
+    <div class="theme-card ${cfg.theme === t.id ? 'active' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b>${esc(t.name)}</b>
+        <span class="badge">${esc(t.mode)}</span>
+      </div>
+      <div class="meta">${esc(t.description)}</div>
+      <div class="swatches">
+        <i style="background:${esc(t.tokens.bg_canvas)}"></i>
+        <i style="background:${esc(t.tokens.bg_surface)}"></i>
+        <i style="background:${esc(t.tokens.accent)}"></i>
+        <i style="background:${esc(t.motion.preprocessing)}"></i>
+        <i style="background:${esc(t.motion.audio_creation)}"></i>
+      </div>
+      <div class="acts">
+        <button class="${cfg.theme === t.id ? 'primary' : ''}" data-apply-th="${esc(t.id)}">${cfg.theme === t.id ? 'Active' : 'Use Theme'}</button>
+        ${t.builtin ? '' : `<button data-del-th="${esc(t.id)}">Delete</button>`}
+      </div>
+    </div>`).join('');
+
+  $$('[data-apply-th]').forEach(b => b.onclick = async () => {
+    const th = await window.klangfeld.rpc('themes.apply', { id: b.dataset.applyTh });
+    cfg.theme = th.id;
+    applyTheme(th);
+    loadThemes();
+  });
+  $$('[data-del-th]').forEach(b => b.onclick = async () => {
+    await window.klangfeld.rpc('themes.delete', { id: b.dataset.delTh });
+    refresh();
+    loadThemes();
+  });
+
+  $('#catalogNotice').textContent = catalog.notice || '';
+  $('#catalogThemes').innerHTML = (catalog.themes || []).map(c => `
+    <div class="theme-card">
+      <div style="display:flex;justify-content:space-between"><b>${esc(c.name)}</b><span class="badge">${esc(c.mode)}</span></div>
+      <div class="meta">${esc(c.description)}</div>
+      <button class="primary" data-dl-th="${esc(c.id)}">${c.installed ? 'Reinstall & Apply' : 'Download & Apply'}</button>
+    </div>`).join('');
+
+  $$('[data-dl-th]').forEach(b => b.onclick = async () => {
+    const res = await window.klangfeld.rpc('themes.download', { id: b.dataset.dlTh, apply: true });
+    cfg.theme = res.theme.id;
+    applyTheme(res.theme);
+    loadThemes();
+  });
 }
 
 async function loadHistory(recentOnly = false) {
   const q = recentOnly ? '' : ($('#histQuery').value || '');
   const items = await window.klangfeld.rpc('history.list', { query: q, limit: recentOnly ? 4 : 100 });
   const html = items.map(h =>
-    `<div class="entry"><div><div>${h.out}</div><div class="meta">${h.mode} · ${h.backend} · ${h.app_id || 'desktop'} · ${h.words} words</div></div><div class="acts"><button data-rep="${h.id}">Replay (Email)</button><button data-del="${h.id}">✕</button></div></div>`
-  ).join('') || '<div class="meta">No history yet.</div>';
+    `<div class="entry"><div><div>${esc(h.out)}</div><div class="meta">${esc(h.mode)} · ${h.words} words</div></div><div class="acts"><button data-rep="${h.id}">Rewrite as Email</button><button data-del="${h.id}">✕</button></div></div>`
+  ).join('') || '<p class="meta">No dictations yet.</p>';
   if (recentOnly) $('#recent').innerHTML = html;
   else $('#histList').innerHTML = html;
 
@@ -320,14 +591,65 @@ async function loadHistory(recentOnly = false) {
 async function loadDoctor() {
   const doc = await window.klangfeld.rpc('doctor');
   $('#docResults').innerHTML = doc.checks.map(c =>
-    `<div class="card"><span class="badge ${c.status}">${c.status.toUpperCase()}</span> <b>${c.name}</b><div style="margin-top:6px">${c.detail}</div>${c.fix ? `<div style="margin-top:6px;font-size:13px;color:var(--ink-muted)">Fix: <code>${c.fix}</code></div>` : ''}</div>`
+    `<div class="card"><span class="badge ${esc(c.status)}">${esc(c.status.toUpperCase())}</span> <b>${esc(c.name)}</b><div style="margin-top:4px">${esc(c.detail)}</div>${c.fix ? `<div class="meta" style="margin-top:4px">Fix: <code>${esc(c.fix)}</code></div>` : ''}</div>`
   ).join('');
+}
+
+async function loadSkills() {
+  const res = await window.klangfeld.rpc('skills.get');
+  $('#skillsContent').textContent = res.content || '(not generated yet)';
 }
 
 $('#talkBtn').onclick = () => window.klangfeld.rpc('toggle');
 $('#undoBtn').onclick = () => window.klangfeld.rpc('undo');
-$('#runDocBtn').onclick = loadDoctor;
+$('#previewPrepBtn').onclick = () => {
+  setStageUI('Preprocessing', { rms_peak: 0.45, noise_floor: 0.004 });
+  setTimeout(() => setStageUI('Idle'), 1800);
+};
+$('#previewSpeakBtn').onclick = () => window.klangfeld.rpc('audio.create', { text: 'Klangfeld audio ready', play: false });
+
+$('#scanAppsBtn').onclick = () => loadApps(true);
+$('#appSearch').oninput = renderAppsList;
+$('#refreshCatalogBtn').onclick = loadThemes;
 $('#histQuery').oninput = () => loadHistory(false);
+$('#runDocBtn').onclick = loadDoctor;
+$('#refreshSkillsBtn').onclick = async () => {
+  const res = await window.klangfeld.rpc('skills.refresh');
+  $('#skillsContent').textContent = res.content || '';
+};
+$('#exportSkillsBtn').onclick = async () => {
+  const res = await window.klangfeld.rpc('skills.export');
+  await window.klangfeld.saveFile('skills.md', res.content || '');
+};
+
+$('#importThemeBtn').onclick = async () => {
+  const file = await window.klangfeld.openFile([{ name: 'Klangfeld Theme JSON', extensions: ['json'] }]);
+  if (!file) return;
+  try {
+    const th = await window.klangfeld.rpc('themes.import', { json: file.content, apply: true });
+    cfg.theme = th.id;
+    applyTheme(th);
+    loadThemes();
+  } catch (e) {
+    $('#themeStatusMsg').textContent = String(e.message || e);
+  }
+};
+$('#importPasteBtn').onclick = async () => {
+  try {
+    const th = await window.klangfeld.rpc('themes.import', { json: $('#pasteThemeJson').value, apply: true });
+    $('#pasteThemeJson').value = '';
+    $('#themeStatusMsg').textContent = `Imported and applied "${th.name}".`;
+    cfg.theme = th.id;
+    applyTheme(th);
+    loadThemes();
+  } catch (e) {
+    $('#themeStatusMsg').textContent = String(e.message || e);
+  }
+};
+$('#exportThemeBtn').onclick = async () => {
+  const res = await window.klangfeld.rpc('themes.export', { id: cfg.theme || 'midnight' });
+  await window.klangfeld.saveFile(`${res.id}.klangfeld-theme.json`, res.json || '');
+};
 
 $('#dAddBtn').onclick = async () => {
   if (!$('#dFrom').value.trim()) return;
@@ -336,7 +658,6 @@ $('#dAddBtn').onclick = async () => {
   $('#dFrom').value = $('#dTo').value = '';
   renderDictSnips();
 };
-
 $('#sAddBtn').onclick = async () => {
   if (!$('#sTrig').value.trim()) return;
   cfg.snippets.unshift({ trigger: $('#sTrig').value.trim(), text: $('#sText').value, press_enter: false });
@@ -345,27 +666,35 @@ $('#sAddBtn').onclick = async () => {
   renderDictSnips();
 };
 
-$('#saveStyleBtn').onclick = async () => {
-  cfg = await window.klangfeld.rpc('config.set', { custom_style: $('#customStyle').value, wake_word: $('#wakeWord').value.trim() || 'Klangfeld' });
+$('#saveDailyBtn').onclick = async () => {
+  const payload = {
+    language: $('#language').value,
+    mic: $('#micSel').value,
+    wake_word: $('#wakeWord').value.trim() || 'Klangfeld',
+    custom_style: $('#customStyle').value,
+    hands_free: $('#handsFree').checked,
+    auto_paste: $('#autoPaste').checked,
+    app_profiles_enabled: $('#appProfiles').checked,
+    vad_enabled: $('#vadEnabled').checked,
+    app_actions_enabled: $('#appActions').checked,
+    spoken_feedback: $('#spokenFeedback').checked,
+    history_encrypt: $('#histEncrypt').checked
+  };
+  if ($('#injectorTier')) payload.injector_tier = $('#injectorTier').value;
+  cfg = await window.klangfeld.rpc('config.set', payload);
+  refresh();
 };
 
-$('#saveSetBtn').onclick = async () => {
+$('#saveAdvBtn').onclick = async () => {
   if ($('#apiKey').value.trim()) {
     await window.klangfeld.rpc('secrets.set', { api_key: $('#apiKey').value.trim() });
     $('#apiKey').value = '';
   }
   cfg = await window.klangfeld.rpc('config.set', {
     engine: $('#engine').value,
-    language: $('#language').value,
-    mic: $('#micSel').value,
     cloud_base_url: $('#cloudUrl').value.trim(),
     local_asr_cmd: $('#localAsrCmd').value.trim(),
     local_llm_base_url: $('#localLlmUrl').value.trim(),
-    injector_tier: $('#injectorTier').value,
-    hands_free: $('#handsFree').checked,
-    auto_paste: $('#autoPaste').checked,
-    app_profiles_enabled: $('#appProfiles').checked,
-    history_encrypt: $('#histEncrypt').checked,
     prefer_offline: $('#preferOffline').checked
   });
   refresh();
@@ -373,11 +702,20 @@ $('#saveSetBtn').onclick = async () => {
 
 window.klangfeld.onEvent((msg) => {
   if (msg.event === 'state') {
-    $('#stateLbl').textContent = msg.data.state;
-    $('#talkBtn').classList.toggle('rec', msg.data.state === 'Recording');
-    if (msg.data.state === 'Idle') level = 0;
+    setStageUI(msg.data.state);
+    if (msg.data.detail && msg.data.state === 'Idle') $('#liveLbl').textContent = msg.data.detail;
   } else if (msg.event === 'level') {
-    level = msg.data.rms || 0;
+    motion.setStage('Recording', msg.data);
+  } else if (msg.event === 'preprocess') {
+    motion.setStage('Preprocessing', msg.data);
+  } else if (msg.event === 'audio_creation') {
+    motion.setStage('AudioCreation', msg.data);
+  } else if (msg.event === 'permission_request') {
+    renderPendingBanner([msg.data]);
+  } else if (msg.event === 'theme_changed') {
+    applyTheme(msg.data);
+  } else if (msg.event === 'skills_updated') {
+    loadSkills();
   } else if (msg.event === 'dictation') {
     $('#liveLbl').textContent = msg.data.out || '';
     refresh();
